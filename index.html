@@ -809,7 +809,7 @@
     <div class="stats-grid" id="statsGrid"></div>
 
     <div class="toolbar">
-        <div class="admin-search-wrap" id="adminSearchWrap"><input class="search" id="searchInput" name="kienang_class_search_v52" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Tìm lớp, học sinh, số điện thoại, trường học, mã lớp..." oninput="render()" /></div>
+        <div class="admin-search-wrap" id="adminSearchWrap"><input class="search" id="searchInput" name="kienang_class_search_v52" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Tìm lớp, học sinh, số điện thoại, trường học, mã lớp..." oninput="scheduleAdminSearchRender()" /></div>
         <div class="tabs">
             <button class="btn tab active" id="tabDashboard" onclick="setView('dashboard')">🏠 Tổng quan</button>
             <button class="btn tab" id="tabDebts" onclick="setView('debts')">💰 Công nợ</button>
@@ -1045,7 +1045,18 @@ let data={classes:{},meta:{version:6.1,mode:'online-firestore-rbac-course-terms'
 let firestoreDb=null, firestoreDocRef=null, firestoreUnsub=null, firestoreSaveTimer=null, firestoreReady=false, firestoreLoading=false, firestoreRemoteAt='', suppressRemoteSave=false;
 let autoBackupTimer=null, autoBackupCache=[];
 let firebaseAuth=null, firebaseUser=null, currentUserProfile=null, authReady=false;
-function money(n){return (Number(n)||0).toLocaleString('vi-VN')+'đ'}function esc(s){return String(s??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]))}function q(){if(!(isAdmin()||isSuperAdmin()))return '';return document.getElementById('searchInput')?.value.trim().toLowerCase()||''}
+const moneyFormatter=new Intl.NumberFormat('vi-VN');
+function money(n){return moneyFormatter.format(Number(n)||0)+'đ'}function esc(s){return String(s??'').replace(/[&<>'"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[m]))}function q(){if(!(isAdmin()||isSuperAdmin()))return '';return document.getElementById('searchInput')?.value.trim().toLowerCase()||''}
+let adminSearchTimer=null;
+function scheduleAdminSearchRender(){
+    clearTimeout(adminSearchTimer);
+    if(!isAdmin())return;
+    const view=currentView;
+    adminSearchTimer=setTimeout(()=>{
+        adminSearchTimer=null;
+        if(currentView===view&&isAdmin())render();
+    },150);
+}
 function clearSearchIfBrowserAutofilledEmail(){
     const input=document.getElementById('searchInput');
     if(!input)return;
@@ -1235,12 +1246,11 @@ function updateAdminVisibility(){
     updateRoleLockedUI();
 }
 function updateRoleLockedUI(){
-    const role=getActiveUserRole();
-    document.querySelectorAll('button').forEach(btn=>{
-        const oc=btn.getAttribute('onclick')||'';
-        const writeActions=['openCreateClassModal','openImportStudentsModal','importData','openAddStudentModal','openPaymentModal','confirmDelete','delete','saveScheduleEvent'];
-        const isWrite=writeActions.some(x=>oc.includes(x));
-        if(isStudent()&&isWrite){btn.style.display='none'}
+    if(!isStudent())return;
+    const writeActions=['openCreateClassModal','openImportStudentsModal','importData','openAddStudentModal','openPaymentModal','confirmDelete','delete','saveScheduleEvent'];
+    document.querySelectorAll('button[onclick]').forEach(btn=>{
+        const action=btn.getAttribute('onclick')||'';
+        if(writeActions.some(name=>action.includes(name)))btn.style.display='none';
     });
 }
 async function ensureFirebaseAuth(){
@@ -1431,7 +1441,7 @@ let renderImplementation=renderBase;
 function render(...args){return renderImplementation.apply(this,args)}
 let uxPostRenderImplementation=uxPostRenderBase;
 function uxPostRender(...args){return uxPostRenderImplementation.apply(this,args)}
-function updateStatsBase(){const classes=getVisibleActiveClassEntries().map(([k,c])=>c);const students=getAllStudents().filter(x=>!isCompletedCourse(x.cls));const revenue=students.reduce((a,x)=>a+(Number(x.s.paid)||0),0);const debt=students.reduce((a,x)=>a+debtOf(x.s),0);const sessions=classes.reduce((a,c)=>a+(Number(c.sessions)||0),0);statsGrid.innerHTML=`<div class="stat-card"><div class="num">${classes.length}</div><div class="label">Tổng số lớp</div></div><div class="stat-card"><div class="num">${students.length}</div><div class="label">Tổng học sinh</div></div><div class="stat-card"><div class="num">${sessions}</div><div class="label">Tổng buổi học</div></div><div class="stat-card"><div class="num money">${money(revenue)}</div><div class="label">Đã thu học phí</div></div><div class="stat-card"><div class="num debt">${money(debt)}</div><div class="label">Còn nợ</div></div>`}
+function updateStatsBase(){const classes=getVisibleActiveClassEntries().map(([k,c])=>c);const students=getAllStudents().filter(x=>!isCompletedCourse(x.cls));const revenue=students.reduce((a,x)=>a+(Number(x.s.paid)||0),0);const debt=students.reduce((a,x)=>a+debtOf(x.s,x.cls),0);const sessions=classes.reduce((a,c)=>a+(Number(c.sessions)||0),0);statsGrid.innerHTML=`<div class="stat-card"><div class="num">${classes.length}</div><div class="label">Tổng số lớp</div></div><div class="stat-card"><div class="num">${students.length}</div><div class="label">Tổng học sinh</div></div><div class="stat-card"><div class="num">${sessions}</div><div class="label">Tổng buổi học</div></div><div class="stat-card"><div class="num money">${money(revenue)}</div><div class="label">Đã thu học phí</div></div><div class="stat-card"><div class="num debt">${money(debt)}</div><div class="label">Còn nợ</div></div>`}
 function classMatches(name,cls){const query=q();if(!query)return true;let text=(cls.name||name)+' '+(cls.code||'')+' '+name+' '+cls.schedule+' '+cls.students.map(s=>[s.name,s.phone,s.parentPhone,s.school,s.grade,s.note].join(' ')).join(' ');return text.toLowerCase().includes(query)}
 function getAttendedSessions(cls){let n=0;if(!cls.students.length)return 0;for(let i=1;i<=cls.sessions;i++){const k='B'+i;if(cls.students.some(s=>s.attendance[k]))n++}return n}
 function dashboardStatus(attended,total){
@@ -1451,16 +1461,22 @@ function statusText(status,attended,total){
 }
 function sortDashboardClasses(names){
     const sort=document.getElementById('overviewSort')?.value||'progress-desc';
-    return names.sort((a,b)=>{
-        const ca=data.classes[a],cb=data.classes[b];
-        const aa=getAttendedSessions(ca),bb=getAttendedSessions(cb);
-        const da=ca.students.reduce((x,s)=>x+debtOf(s),0),db=cb.students.reduce((x,s)=>x+debtOf(s),0);
-        if(sort==='name')return (ca.name||a).localeCompare((cb.name||b),'vi') || String(ca.code||'').localeCompare(String(cb.code||''));
-        if(sort==='students-desc')return cb.students.length-ca.students.length;
-        if(sort==='debt-desc')return db-da;
-        if(sort==='progress-asc')return (aa/Math.max(1,ca.sessions))-(bb/Math.max(1,cb.sessions));
-        return (bb/Math.max(1,cb.sessions))-(aa/Math.max(1,ca.sessions));
-    });
+    const classFor=key=>data.classes[key];
+    if(sort==='name'){
+        return names.sort((a,b)=>(classFor(a).name||a).localeCompare((classFor(b).name||b),'vi') ||
+            String(classFor(a).code||'').localeCompare(String(classFor(b).code||'')));
+    }
+    const scores=new Map(names.map(key=>{
+        const cls=classFor(key);
+        let score;
+        if(sort==='students-desc')score=cls.students.length;
+        else if(sort==='debt-desc'){
+            const size=tuitionClassSize(cls);
+            score=cls.students.reduce((sum,student)=>sum+debtOf(student,cls,size),0);
+        }else score=getAttendedSessions(cls)/Math.max(1,cls.sessions);
+        return [key,score];
+    }));
+    return names.sort((a,b)=>sort==='progress-asc'?scores.get(a)-scores.get(b):scores.get(b)-scores.get(a));
 }
 
 async function fetchUsersForAdmin(force=false){
@@ -1472,8 +1488,11 @@ async function renderAdminDashboard(){
     if(!isAdmin()){renderOnlineGate('Chỉ Admin hoặc Super Admin mới xem được khu quản trị.');return}
     const classes=getVisibleClassEntries();
     const students=getAllStudents();
-    const revenue=accountingPaidTotal(students);
-    const debt=students.reduce((a,x)=>a+debtOf(x.s),0);
+    const ledger=accountingLedgerEntries(students);
+    const paidByClass=accountingPaidByClass(ledger);
+    const revenue=Math.max(0,ledger.reduce((sum,entry)=>sum+accountingEntryDelta(entry),0));
+    const shownClasses=classes.slice(0,step7AdminClassPage*STEP7_PAGE_SIZE);
+    const debt=students.reduce((a,x)=>a+debtOf(x.s,x.cls),0);
     const active=students.filter(x=>x.s.status==='active').length;
     const paused=students.filter(x=>x.s.status==='paused').length;
     const left=students.filter(x=>x.s.status==='left').length;
@@ -1485,7 +1504,7 @@ async function renderAdminDashboard(){
     </div>
     <div class="admin-section"><div class="admin-toolbar"><h2>${isSuperAdmin()?'👑 Super Admin Dashboard':'🛡️ Admin Dashboard'}</h2><div class="admin-actions"><button class="btn btn-blue" onclick="refreshAdminUsers(true)">↻ Tải tài khoản</button><button class="btn btn-green superadmin-only" onclick="pushOnlineToFirestore()">☁️ Lưu ngay hệ thống</button><button class="btn btn-soft superadmin-only" onclick="openBackupRestoreModal()">🛡️ Sao lưu/Phục hồi</button></div></div>
     <div class="admin-section"><h2>📊 Phân bố học sinh</h2><div class="mini-grid"><div class="mini-card"><b>Đang học</b><div class="num money">${active}</div></div><div class="mini-card"><b>Tạm nghỉ</b><div class="num">${paused}</div></div><div class="mini-card"><b>Đã nghỉ</b><div class="num debt">${left}</div></div><div class="mini-card superadmin-only"><b>Hệ thống</b><div class="subtext">${firestoreReady?'Đang online':'Chưa kết nối'} · ${esc(getFirestoreCenterId())}</div></div></div></div>
-    <div class="admin-section"><h2>🏫 Danh sách lớp</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Lớp</th><th>Mã lớp</th><th>Giáo viên</th><th>Học sinh</th><th>Tiến độ</th><th>Đã thu</th><th>Công nợ</th><th>Thao tác</th></tr></thead><tbody>${classes.map(([key,cls])=>{const st=cls.students||[];const paid=accountingPaidForClass(cls);const d=accountingDebtForClass(cls);const at=getAttendedSessions(cls);return `<tr><td><b>${esc(cls.name||key)}</b><div class="subtext">${esc(cls.schedule||'Chưa có lịch')}</div></td><td><span class="class-code">${esc(cls.code||key)}</span></td><td>${esc(cls.teacherName||cls.teacherEmail||cls.teacherId||'—')}</td><td>${st.length}</td><td>${at}/${cls.sessions||0} buổi</td><td class="money"><b>${money(paid)}</b></td><td class="debt"><b>${money(d)}</b></td><td><button class="btn btn-blue" onclick="viewClass('${esc(key)}')">Mở lớp</button></td></tr>`}).join('')||'<tr class="empty-row"><td colspan="8">Chưa có lớp.</td></tr>'}</tbody></table></div></div>
+    <div class="admin-section"><h2>🏫 Danh sách lớp</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Lớp</th><th>Mã lớp</th><th>Giáo viên</th><th>Học sinh</th><th>Tiến độ</th><th>Đã thu</th><th>Công nợ</th><th>Thao tác</th></tr></thead><tbody>${shownClasses.map(([key,cls])=>{const st=cls.students||[];const paid=accountingPaidForClass(cls,paidByClass);const d=accountingDebtForClass(cls);const at=getAttendedSessions(cls);return `<tr><td><b>${esc(cls.name||key)}</b><div class="subtext">${esc(cls.schedule||'Chưa có lịch')}</div></td><td><span class="class-code">${esc(cls.code||key)}</span></td><td>${esc(cls.teacherName||cls.teacherEmail||cls.teacherId||'—')}</td><td>${st.length}</td><td>${at}/${cls.sessions||0} buổi</td><td class="money"><b>${money(paid)}</b></td><td class="debt"><b>${money(d)}</b></td><td><button class="btn btn-blue" onclick="viewClass('${esc(key)}')">Mở lớp</button></td></tr>`}).join('')||'<tr class="empty-row"><td colspan="8">Chưa có lớp.</td></tr>'}</tbody></table></div>${step7PaginationHtml(shownClasses.length,classes.length,'loadMoreAdminClasses()','Xem thêm lớp')}</div>
     <div class="admin-section"><div class="admin-toolbar"><h2>👥 Tài khoản hệ thống</h2><span class="subtext" id="adminUserStatus">Đang tải...</span></div><div id="adminUsersBox"><div class="empty-state"><div class="icon">⏳</div><p>Đang tải danh sách tài khoản...</p></div></div></div>`;
     refreshAdminUsers(false);
 }
@@ -1541,7 +1560,7 @@ function renderDashboard(){
     const role=getActiveUserRole();
     const dashTitle=isTeacher()?'👨‍🏫 Dashboard giáo viên':isStudent()?'🎓 Lớp học của em':'🏠 Tổng quan lớp học';
     const dashSub=isTeacher()?'Chỉ hiển thị các lớp do tài khoản giáo viên này phụ trách. Mỗi lớp có một mã riêng nên được phép trùng tên lớp.':'';
-    if(!keys.length){
+    if(!keys.length&&!completedKeys.length){
         const hasClasses=allVisibleKeys.length>0;
         const msg=isStudent()
             ? 'Tài khoản học sinh chỉ xem lớp được liên kết bằng email/UID.'
@@ -1551,6 +1570,8 @@ function renderDashboard(){
             : (isStudent()?'':'<button class="btn btn-blue" onclick="openCreateClassModal()">➕ Tạo lớp đầu tiên</button>');
         mainContent.innerHTML=`<div class="empty-state"><div class="icon">📖</div><h3>${hasClasses&&searchText?'Không tìm thấy lớp theo từ khóa':'Chưa có lớp học phù hợp'}</h3><p>${msg}</p>${action}</div>`;return
     }
+    if(searchText!==step7CompletedQuery){step7CompletedQuery=searchText;step7CompletedPage=1}
+    const paidByClass=accountingPaidByClass();
     const totalClasses=keys.length;
     const activeClasses=keys.filter(k=>getAttendedSessions(data.classes[k])>0).length;
     const totalStudents=keys.reduce((a,k)=>a+(data.classes[k].students||[]).length,0);
@@ -1560,7 +1581,7 @@ function renderDashboard(){
     const currentSort=document.getElementById('overviewSort')?.value||'progress-desc';
     for(const key of keys){
         const cls=data.classes[key];const st=cls.students;const sessionCount=Number(cls.sessions)||0;const attended=getAttendedSessions(cls);const status=dashboardStatus(attended,sessionCount);const percent=sessionCount?Math.round(attended/sessionCount*100):0;
-        const totalDebt=accountingDebtForClass(cls);const paid=accountingPaidForClass(cls);
+        const totalDebt=accountingDebtForClass(cls);const paid=accountingPaidForClass(cls,paidByClass);
         let total=0,present=0;st.forEach(s=>{for(let i=1;i<=sessionCount;i++){total++;if(s.attendance['B'+i])present++}});const attendanceRate=total?Math.round(present/total*100):0;
         const canEdit=canEditClass(cls);
         html+=`<div class="class-card pro ${status}">
@@ -1581,11 +1602,12 @@ function renderDashboard(){
     if(completedKeys.length){
         const completedSorted=sortDashboardClasses(completedKeys);
         html+=`<section class="completed-course-section"><div class="completed-course-head"><div class="completed-course-title">✅ Các lớp đã hoàn thành đợt học<span>Tách riêng lớp cũ để không trùng với đợt mới. Lịch cố định của các lớp này không còn đưa vào màn Hôm nay/Lịch sắp tới.</span></div><span class="badge">${completedSorted.length} lớp đã kết thúc</span></div><div class="completed-mini-note">Khi bấm “🔁 Đợt mới”, lớp nguồn được lưu tại đây để tra cứu điểm danh/công nợ cũ; lớp mới tiếp tục nằm ở phần đang học.</div><div class="class-grid pro">`;
-        for(const key of completedSorted){
-            const cls=data.classes[key];const st=cls.students||[];const sessionCount=Number(cls.sessions)||0;const attended=getAttendedSessions(cls);const percent=sessionCount?Math.round(attended/sessionCount*100):0;const totalDebt=accountingDebtForClass(cls);const paid=accountingPaidForClass(cls);const canEdit=canEditClass(cls);
+        const shownClasses=completedSorted.slice(0,step7CompletedPage*12);
+        for(const key of shownClasses){
+            const cls=data.classes[key];const st=cls.students||[];const sessionCount=Number(cls.sessions)||0;const attended=getAttendedSessions(cls);const percent=sessionCount?Math.round(attended/sessionCount*100):0;const totalDebt=accountingDebtForClass(cls);const paid=accountingPaidForClass(cls,paidByClass);const canEdit=canEditClass(cls);
             html+=`<div class="class-card pro done"><div class="class-header"><div><span class="class-name">📦 ${esc(cls.name||key)}</span><span class="class-code">Mã: ${esc(cls.code||key)}</span><span class="course-chip old">${courseLabel(cls)}</span>${tuitionHasOverride(cls)?'<span class="tuition-custom-chip">Học phí đặt riêng</span>':''}${privateClassChip(cls)}${!isTeacher()?`<div class="teacher-owner">GV phụ trách: ${esc(cls.teacherName||cls.teacherEmail||cls.teacherId||'—')}</div>`:''}</div><span class="status-chip none">Đã lưu trữ</span></div><div class="progress-text"><span>Tiến độ đã hoàn thành</span><span>${attended}/${sessionCount} buổi · ${percent}%</span></div><div class="progress-wrap"><div class="progress-fill done" style="width:${percent}%"></div></div><div class="overview-row"><div class="overview-mini"><div class="k">Học sinh</div><div class="v">👨‍🎓 ${st.length}</div></div><div class="overview-mini"><div class="k">Đợt học</div><div class="v">📦 ${Number(cls.courseNo)||1}</div></div><div class="overview-mini"><div class="k">Còn nợ</div><div class="v">${money(totalDebt)}</div></div></div><div class="schedule-line">🗓️ ${esc(cls.schedule||'Chưa nhập lịch học')}</div><div class="money-line">✅ Đã thu: <b class="money">${money(paid)}</b><br>⚠️ Còn nợ: <b class="debt">${money(totalDebt)}</b></div><div class="actions"><button class="btn btn-soft" onclick="viewClass('${esc(key)}')">👁️ Xem lại</button>${canEdit?`${isAdmin()?`<button class="btn btn-blue tuition-admin-btn" onclick="openClassTuitionModal('${esc(key)}')">💵 Học phí</button>`:''}<button class="btn btn-blue" onclick="openNewCourseModal('${esc(key)}')">🔁 Tạo đợt tiếp</button>${canDeleteClass(cls)?`<button class="btn btn-danger" onclick="confirmDeleteClass('${esc(key)}')">🗑️</button>`:''}`:''}</div></div>`;
         }
-        html+='</div></section>';
+        html+='</div>'+step7PaginationHtml(shownClasses.length,completedSorted.length,'loadMoreCompletedClasses()','Xem thêm lớp đã hoàn thành')+'</section>';
     }
     mainContent.innerHTML=html;
     const sel=document.getElementById('overviewSort');if(sel)sel.value=currentSort;
@@ -1723,7 +1745,8 @@ function isStudentAttendanceActive(s){return (s?.status||'active')==='active'}
 function studentSortName(s){return String(s?.name||'').trim().replace(/\s+/g,' ')}
 function studentSortGivenName(s){const full=studentSortName(s);if(!full)return '';const parts=full.split(' ');return parts[parts.length-1]||''}
 function studentSortRank(s){return isStudentAttendanceActive(s)?0:1}
-function compareStudentsABC(a,b){const ra=studentSortRank(a),rb=studentSortRank(b);if(ra!==rb)return ra-rb;const byGivenName=studentSortGivenName(a).localeCompare(studentSortGivenName(b),'vi',{sensitivity:'base',numeric:true});if(byGivenName!==0)return byGivenName;const byFullName=studentSortName(a).localeCompare(studentSortName(b),'vi',{sensitivity:'base',numeric:true});if(byFullName!==0)return byFullName;return (Number(a?.id)||0)-(Number(b?.id)||0)}
+const studentNameCollator=new Intl.Collator('vi',{sensitivity:'base',numeric:true});
+function compareStudentsABC(a,b){const ra=studentSortRank(a),rb=studentSortRank(b);if(ra!==rb)return ra-rb;const byGivenName=studentNameCollator.compare(studentSortGivenName(a),studentSortGivenName(b));if(byGivenName!==0)return byGivenName;const byFullName=studentNameCollator.compare(studentSortName(a),studentSortName(b));if(byFullName!==0)return byFullName;return (Number(a?.id)||0)-(Number(b?.id)||0)}
 function sortClassStudents(cls){if(cls&&Array.isArray(cls.students))cls.students.sort(compareStudentsABC);return cls}
 function sortedStudentsOf(cls){return [...((cls&&cls.students)||[])].sort(compareStudentsABC)}
 function studentStatusChip(s){const st=s?.status||'active';return `<span class="student-status-chip ${esc(st)}">${esc(studentStatusLabel(s))}</span>`}
@@ -1799,7 +1822,7 @@ function cleanupPlannedScheduleForAttendance(className,key){
 }
 function toggleAttendanceBase(className,id,key){if(!canEditClass(data.classes[className]))return showToast('Vai trò hiện tại không được điểm danh lớp này','error');const cls=data.classes[className];const s=cls.students.find(x=>x.id===id);if(!s)return;if(!isStudentAttendanceActive(s))return showToast('Học sinh này đã tạm nghỉ/chuyển lớp nên không điểm danh ở lớp cũ','warn');s.attendance=s.attendance||{};s.attendance[key]=!s.attendance[key];const removed=cleanupPlannedScheduleForAttendance(className,key);cls.updatedAt=new Date().toISOString();saveData();render();logActivity('Điểm danh',key+' · '+(s.name||''),className,id);}
 function bulkSetAttendanceBase(className,key,value){if(!canEditClass(data.classes[className]))return showToast('Vai trò hiện tại không được điểm danh lớp này','error');const cls=data.classes[className];const active=(cls.students||[]).filter(st=>isStudentAttendanceActive(st));active.forEach(st=>{st.attendance=st.attendance||{};st.attendance[key]=!!value;st.updatedAt=new Date().toISOString()});cleanupPlannedScheduleForAttendance(className,key);cls.updatedAt=new Date().toISOString();saveData();render();logActivity(value?'Chọn tất cả điểm danh':'Bỏ chọn tất cả điểm danh',key,className,'bulk');}
-function renderDebtsBase(){const query=q();let items=getAllStudents().filter(x=>debtOf(x.s)>0||query);items=items.filter(x=>!query||[x.className,x.s.name,x.s.phone,x.s.parentPhone,x.s.school].join(' ').toLowerCase().includes(query));let rows=items.map(x=>`<tr><td><b>${esc(x.s.name)}</b><div class="subtext">${esc(x.className)} · ${esc(x.s.school||'')}</div></td><td>${esc(x.s.phone||'—')}<div class="subtext">PH: ${esc(x.s.parentPhone||'—')}</div></td><td>${money(x.s.tuition)}</td><td class="money"><b>${money(x.s.paid)}</b></td><td class="debt"><b>${money(debtOf(x.s))}</b></td><td>${esc(x.s.paymentNote||x.s.note||'')}</td><td>${canEditClass(x.cls)?`<button class="btn btn-green" onclick="openPaymentModal('${esc(x.classKey)}',${x.s.id})">💰 Cập nhật</button>`:'<span class="readonly-chip">Chỉ xem</span>'}</td></tr>`).join('')||`<tr class="empty-row"><td colspan="7">Không có công nợ.</td></tr>`;mainContent.innerHTML=`<div class="panel"><h2 style="color:#0b3b5c;margin-bottom:14px">💰 Bảng công nợ học phí</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Học sinh</th><th>Liên hệ</th><th>Học phí</th><th>Đã đóng</th><th>Còn nợ</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
+function renderDebtsBase(){const query=q();let items=getAllStudents().filter(x=>debtOf(x.s,x.cls)>0||query);items=items.filter(x=>!query||[x.className,x.s.name,x.s.phone,x.s.parentPhone,x.s.school].join(' ').toLowerCase().includes(query));let rows=items.map(x=>`<tr><td><b>${esc(x.s.name)}</b><div class="subtext">${esc(x.className)} · ${esc(x.s.school||'')}</div></td><td>${esc(x.s.phone||'—')}<div class="subtext">PH: ${esc(x.s.parentPhone||'—')}</div></td><td>${money(x.s.tuition)}</td><td class="money"><b>${money(x.s.paid)}</b></td><td class="debt"><b>${money(debtOf(x.s,x.cls))}</b></td><td>${esc(x.s.paymentNote||x.s.note||'')}</td><td>${canEditClass(x.cls)?`<button class="btn btn-green" onclick="openPaymentModal('${esc(x.classKey)}',${x.s.id})">💰 Cập nhật</button>`:'<span class="readonly-chip">Chỉ xem</span>'}</td></tr>`).join('')||`<tr class="empty-row"><td colspan="7">Không có công nợ.</td></tr>`;mainContent.innerHTML=`<div class="panel"><h2 style="color:#0b3b5c;margin-bottom:14px">💰 Bảng công nợ học phí</h2><div class="table-scroll"><table class="data-table"><thead><tr><th>Học sinh</th><th>Liên hệ</th><th>Học phí</th><th>Đã đóng</th><th>Còn nợ</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table></div></div>`}
 
 /* ---------- STABLE PUBLIC ENTRY POINTS v11.7 ----------
    Tên hàm giao diện chỉ được khai báo một lần. Các lớp nâng cấp cũ nối vào biến
@@ -1834,47 +1857,50 @@ function normalizeClassColorKey(v){
         .replace(/\s+/g,' ')
         .trim();
 }
-function classColorIdentity(classKeyOrName){
+let classColorPalette=null;
+function getClassColorPalette(){
+    const entries=Object.entries(data.classes||{});
+    if(classColorPalette&&entries.length===classColorPalette.rows.length&&entries.every(([key,cls],index)=>{
+        const saved=classColorPalette.rows[index];
+        return key===saved.key&&cls?.name===saved.name&&cls?.code===saved.code;
+    }))return classColorPalette;
+
+    const rows=entries.map(([key,cls])=>({key,name:cls?.name,code:cls?.code}));
+    const aliases=new Map();
+    for(const {key,name,code} of rows){
+        const identity=normalizeClassColorKey(name||key);
+        // Tên hoặc mã trùng vẫn lấy lớp đầu tiên như bản trước.
+        for(const value of [key,name,code]){
+            if(!value)continue;
+            const alias=normalizeClassColorKey(value);
+            if(!aliases.has(alias))aliases.set(alias,identity);
+        }
+    }
+    const palette={rows,aliases,positions:new Map()};
+    const ids=new Set(rows.map(row=>classColorIdentity(row.name||row.key,palette)).filter(Boolean));
+    [...ids].sort(studentNameCollator.compare).forEach((id,index)=>palette.positions.set(id,index));
+    classColorPalette=palette;
+    return palette;
+}
+function classColorIdentity(classKeyOrName,palette=getClassColorPalette()){
     const raw=String(classKeyOrName||'').trim();
     if(!raw)return '';
-    const target=normalizeClassColorKey(raw);
-    try{
-        for(const [k,c] of Object.entries(data?.classes||{})){
-            const names=[k,c?.name,c?.code].filter(Boolean).map(normalizeClassColorKey);
-            if(names.includes(target))return normalizeClassColorKey(c?.name||k);
-        }
-    }catch(e){}
-    return target;
+    const key=normalizeClassColorKey(raw);
+    return palette.aliases.get(key)??key;
 }
-function getClassColorIdentities(){
-    try{
-        const identities=[];
-        for(const [k,c] of Object.entries(data?.classes||{})){
-            const id=classColorIdentity(c?.name||k);
-            if(id&&!identities.includes(id))identities.push(id);
-        }
-        return identities.sort((a,b)=>a.localeCompare(b,'vi',{numeric:true,sensitivity:'base'}));
-    }catch(e){return []}
-}
-function classColorIndex(name){
-    const id=classColorIdentity(name);
-    const ids=getClassColorIdentities();
-    const idx=ids.indexOf(id);
-    if(idx>=0)return idx;
+function classColorIndex(name,palette=getClassColorPalette()){
+    const id=classColorIdentity(name,palette);
+    const index=palette.positions.get(id);
+    if(index!==undefined)return index;
     let hash=2166136261;
     for(const ch of id){hash^=ch.charCodeAt(0);hash=Math.imul(hash,16777619)}
     return Math.abs(hash);
 }
-function colorForClass(name){
-    // v8.5: Màu được tính theo ĐỊNH DANH ĐẦY ĐỦ của lớp, không chỉ theo số khối.
-    // Ví dụ: Toán 9.1 khác Toán 9.2; Toán 12.1 khác Toán 9.1; 9A khác 9B.
-    const idx=classColorIndex(name);
-    const ids=getClassColorIdentities();
-    const inList=ids.indexOf(classColorIdentity(name))>=0;
-    const n=inList?ids.length:Math.max(ids.length,24);
+function colorForClass(name,palette=getClassColorPalette()){
+    const idx=classColorIndex(name,palette);
     const hue=(idx*137.508 + 18)%360;
-    const sat=72 + (idx%3)*6;
-    const light=34 + (idx%4)*5;
+    const sat=72+(idx%3)*6;
+    const light=34+(idx%4)*5;
     return hslToHex(hue,sat,light);
 }
 function hslToHex(h,s,l){
@@ -1890,12 +1916,9 @@ function hexToRgb(hex){
 function colorVarsForClass(classKey,color){
     // Luôn ưu tiên màu định danh riêng của lớp hiện có, bỏ qua màu cũ đã lưu nếu màu đó bị trùng.
     const key=String(classKey||'').trim();
-    let hasClass=false;
-    try{
-        const id=classColorIdentity(key);
-        hasClass=!!id && getClassColorIdentities().includes(id);
-    }catch(e){hasClass=false;}
-    const c=hasClass?colorForClass(key):(color||colorForClass(key));
+    const palette=getClassColorPalette();
+    const id=classColorIdentity(key,palette);
+    const c=id&&palette.positions.has(id)?colorForClass(key,palette):(color||colorForClass(key,palette));
     const rgb=hexToRgb(c);
     return `--ev:${c};--ev-bg:rgba(${rgb.r},${rgb.g},${rgb.b},.13);--ev-soft:rgba(${rgb.r},${rgb.g},${rgb.b},.24)`;
 }
@@ -1914,14 +1937,14 @@ function isSessionAttendanceDoneOnDate(cls,date){
     }
     return false;
 }
-function allCalendarEvents(){let arr=[];for(const [classKey,cls] of getVisibleClassEntries()){const label=cls.name||classKey;const code=cls.code||classKey;const completed=isCompletedCourse(cls);const doneDates=new Set();(cls.sessionDates||[]).forEach((date,i)=>{const d=parseDateLoose(date);if(d){const day=ymd(d);doneDates.add(day);arr.push({id:'session-'+classKey+'-'+i,classKey,className:label,classCode:code,title:'Buổi B'+(i+1),date:day,start:'',end:'',room:'',note:completed?'Buổi đã học của đợt đã kết thúc':'Ngày điểm danh',type:'session',readonly:true,status:'done',color:cls.color||colorForClass(classKey),completedCourse:completed})}});(cls.calendarEvents||[]).forEach(ev=>{if(!ev.date)return;const status=ev.status||'planned';
+function allCalendarEvents(){const palette=getClassColorPalette();let arr=[];for(const [classKey,cls] of getVisibleClassEntries()){const label=cls.name||classKey;const code=cls.code||classKey;const completed=isCompletedCourse(cls);const doneDates=new Set();(cls.sessionDates||[]).forEach((date,i)=>{const d=parseDateLoose(date);if(d){const day=ymd(d);doneDates.add(day);arr.push({id:'session-'+classKey+'-'+i,classKey,className:label,classCode:code,title:'Buổi B'+(i+1),date:day,start:'',end:'',room:'',note:completed?'Buổi đã học của đợt đã kết thúc':'Ngày điểm danh',type:'session',readonly:true,status:'done',color:cls.color||colorForClass(classKey,palette),completedCourse:completed})}});(cls.calendarEvents||[]).forEach(ev=>{if(!ev.date)return;const status=ev.status||'planned';
         // Lớp đã kết thúc đợt: vẫn giữ/hiển thị lịch đã học, nhưng không hiện lịch dự kiến tương lai.
         if(completed && status!=='done')return;
         // Lịch dự kiến trùng ngày với buổi đã điểm danh sẽ tự ẩn trên lịch để giao diện gọn.
         // Buổi tăng cường/học bù là một ca độc lập. Không ẩn ca này chỉ vì
         // lớp đã điểm danh một ca khác trong cùng ngày.
         if(status==='planned' && String(ev.source||'')!=='fixed-special' && (doneDates.has(ev.date)||isSessionAttendanceDoneOnDate(cls,ev.date)))return;
-        arr.push({...ev,classKey,className:label,classCode:code,type:'custom',status,color:ev.color||cls.color||colorForClass(classKey),completedCourse:completed})})}return arr.sort((a,b)=>(a.date+' '+(a.start||'')).localeCompare(b.date+' '+(b.start||'')))}
+        arr.push({...ev,classKey,className:label,classCode:code,type:'custom',status,color:ev.color||cls.color||colorForClass(classKey,palette),completedCourse:completed})})}return arr.sort((a,b)=>(a.date+' '+(a.start||'')).localeCompare(b.date+' '+(b.start||'')))}
 function filteredCalendarEvents(){const query=q();let events=allCalendarEvents();if(calendarClassFilter!=='all')events=events.filter(e=>e.classKey===calendarClassFilter);if(!query)return events;return events.filter(e=>[e.className,e.classCode,e.title,e.date,e.start,e.end,e.room,e.note,e.status].join(' ').toLowerCase().includes(query))}
 function setCalendarMode(m){calendarMode=m;renderSchedule()}
 function moveCalendar(step){if(calendarMode==='month')calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth()+step,1);else calendarDate=new Date(calendarDate.getFullYear(),calendarDate.getMonth(),calendarDate.getDate()+step*(calendarMode==='agenda'?14:7));renderSchedule()}
@@ -2292,7 +2315,7 @@ function uxEnsureShell(){
     if(!document.getElementById('uxFab'))document.body.insertAdjacentHTML('beforeend',`<div class="fab-wrap" id="uxFab"><div class="fab-menu" id="uxFabMenu"><button onclick="openCreateClassModal();uxCloseFab()">➕ Tạo lớp</button><button onclick="uxOpenFirstAddStudent();uxCloseFab()">👨‍🎓 Thêm học sinh</button><button onclick="uxOpenTodayAttendance();uxCloseFab()">✅ Điểm danh hôm nay</button><button onclick="setView('schedule');uxCloseFab()">🗓️ Lịch học</button><button onclick="setView('debts');uxCloseFab()">💰 Công nợ</button></div><button class="fab-main" onclick="uxToggleFab()">+</button></div>`);
     if(!document.getElementById('notifPanel'))document.body.insertAdjacentHTML('beforeend',`<div class="notif-panel" id="notifPanel"><h3>🔔 Trung tâm thông báo</h3><div class="notif-list" id="notifList"></div></div>`);
     if(!document.getElementById('commandOverlay'))document.body.insertAdjacentHTML('beforeend',`<div class="command-overlay" id="commandOverlay" onclick="if(event.target.id==='commandOverlay')uxCloseCommand()"><div class="command-box"><input class="command-input" id="commandInput" placeholder="Nhập tên lớp, học sinh, chưa đóng, lịch học..." oninput="uxRenderCommand()" onkeydown="uxCommandKey(event)"/><div class="command-results" id="commandResults"></div></div></div>`);
-    uxRenderNotifications();uxBuildCommandIndex();
+    uxRenderNotifications();
 }
 function uxToggleFab(){document.getElementById('uxFabMenu')?.classList.toggle('active')}function uxCloseFab(){document.getElementById('uxFabMenu')?.classList.remove('active')}
 function uxOpenFirstAddStudent(){const first=getVisibleClassEntries().find(([k,c])=>canEditClass(c));if(first)openAddStudentModal(first[0]);else showToast('Thầy/Cô cần tạo lớp trước khi thêm học sinh','warn')}
@@ -2352,17 +2375,50 @@ function uxRenderTodayClassPanel(){
     return `<div class="today-class-panel"><h3 style="margin:14px 0 10px;color:var(--ux-primary)">🏫 Lớp học hôm nay</h3><div class="today-class-grid">${rows.slice(0,8).map(([k,cls])=>`<div class="today-class-card"><div class="top"><div><b>${esc(cls.name||k)}</b> <span class="class-code">${esc(cls.code||k)}</span><small>${esc(todayClassScheduleText(cls))} · ${Number((cls.students||[]).filter(s=>isStudentAttendanceActive(s)).length)} học sinh</small></div><button class="btn btn-blue" onclick="viewClass('${esc(k)}')">Điểm danh</button></div>${getAbsentSummaryHtml(cls)}</div>`).join('')}</div></div>`;
 }
 function uxRenderTodayPanel(){
-    if(currentView!=='dashboard')return ''; const entries=getVisibleClassEntries(); const students=getAllStudents(); const todayEvents=uxTodayEvents(); const debtStudents=students.filter(x=>debtOf(x.s)>0);
+    if(currentView!=='dashboard')return ''; const entries=getVisibleClassEntries(); const students=getAllStudents(); const todayEvents=uxTodayEvents(); const debtStudents=students.filter(x=>debtOf(x.s,x.cls)>0);
     const todayHtml=todayEvents.length?todayEvents.slice(0,5).map(ev=>`<div class="today-item"><div><b>${esc(ev.title||ev.cls?.name||'Lịch học')}</b><small>${esc((ev.start||'')+(ev.end?' - '+ev.end:''))} ${ev.room?'· '+esc(ev.room):''} ${ev.fromFixed?'· lịch cố định':''}</small></div><button class="btn btn-blue" onclick="viewClass('${esc(ev.classKey)}')">Điểm danh</button></div>`).join(''):`<div class="today-item"><div><b>Hôm nay chưa có lịch cụ thể</b><small>Thầy có thể tạo lịch hoặc mở lớp để điểm danh nhanh.</small></div><button class="btn btn-soft" onclick="setView('schedule')">Mở lịch</button></div>`;
-    const debtHtml=debtStudents.slice(0,4).map(x=>`<div class="today-item"><div><span class="avatar-mini">${esc(uxInitials(x.s.name))}</span><b>${esc(x.s.name||'Học sinh')}</b><small>${esc(x.cls.name)} · còn nợ ${money(debtOf(x.s))}</small></div><button class="btn btn-warn" onclick="openPaymentModal('${esc(x.classKey)}',${Number(x.s.id)})">Thu</button></div>`).join('')||`<div class="today-item"><div><b>Không có công nợ nổi bật</b><small>Dữ liệu học phí hiện đang ổn.</small></div></div>`;
+    const debtHtml=debtStudents.slice(0,4).map(x=>`<div class="today-item"><div><span class="avatar-mini">${esc(uxInitials(x.s.name))}</span><b>${esc(x.s.name||'Học sinh')}</b><small>${esc(x.cls.name)} · còn nợ ${money(debtOf(x.s,x.cls))}</small></div><button class="btn btn-warn" onclick="openPaymentModal('${esc(x.classKey)}',${Number(x.s.id)})">Thu</button></div>`).join('')||`<div class="today-item"><div><b>Không có công nợ nổi bật</b><small>Dữ liệu học phí hiện đang ổn.</small></div></div>`;
     return `<div class="today-card"><div class="today-head"><div><div class="today-title">📌 Hôm nay</div><div class="today-sub">${esc(uxVNDate())} · Màn hình thao tác nhanh cho giáo viên</div></div><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-blue" onclick="uxOpenCommand()">Ctrl+K Tìm nhanh</button><button class="btn btn-green" onclick="uxOpenFirstAddStudent()">+ Học sinh</button></div></div><div class="today-grid"><div><h3 style="margin-bottom:10px;color:var(--ux-primary)">🗓️ Lịch và điểm danh</h3><div class="today-list">${todayHtml}</div></div><div><div class="today-kpis"><div class="today-kpi"><b>${entries.length}</b><span>Lớp đang thấy</span></div><div class="today-kpi"><b>${students.length}</b><span>Học sinh</span></div><div class="today-kpi"><b>${todayEvents.length}</b><span>Lịch hôm nay</span></div><div class="today-kpi"><b>${debtStudents.length}</b><span>HS còn nợ</span></div></div><h3 style="margin:14px 0 10px;color:var(--ux-primary)">💰 Cần nhắc học phí</h3><div class="today-list">${debtHtml}</div></div></div>${uxRenderTodayClassPanel()}</div>`;
 }
-function uxBuildCommandIndex(){uxCommandIndex=[];for(const [k,cls] of getVisibleClassEntries()){uxCommandIndex.push({type:'Lớp',title:cls.name||k,sub:`${cls.code||''} · ${cls.students?.length||0} học sinh`,action:()=>viewClass(k),text:`${cls.name} ${cls.code} ${cls.schedule}`});(cls.students||[]).forEach(s=>uxCommandIndex.push({type:debtOf(s)>0?'Công nợ':'Học sinh',title:s.name||'Học sinh',sub:`${cls.name} · ${s.phone||s.parentPhone||''} ${debtOf(s)>0?'· còn nợ '+money(debtOf(s)):''}`,action:()=>viewClass(k),text:`${s.name} ${s.phone} ${s.parentPhone} ${s.school} ${s.note} ${debtOf(s)>0?'chưa đóng công nợ':''}`}));(cls.calendarEvents||[]).forEach(ev=>uxCommandIndex.push({type:'Lịch',title:ev.title||cls.name,sub:`${cls.name} · ${ev.date||''} ${ev.start||''}`,action:()=>setView('schedule'),text:`${ev.title} ${cls.name} ${ev.date} ${ev.note}`}))}uxCommandIndex.unshift({type:'Lệnh',title:'Tạo lớp mới',sub:'Mở biểu mẫu tạo lớp',action:()=>openCreateClassModal(),text:'tao lop moi'},{type:'Lệnh',title:'Mở công nợ',sub:'Danh sách học phí',action:()=>setView('debts'),text:'cong no chua dong hoc phi'},{type:'Lệnh',title:'Mở lịch học',sub:'Google Calendar style',action:()=>setView('schedule'),text:'lich hoc calendar'})}
-function uxOpenCommand(){uxEnsureShell();document.getElementById('commandOverlay')?.classList.add('active');setTimeout(()=>{const i=document.getElementById('commandInput');if(i){i.value='';i.focus();uxRenderCommand()}},30)}function uxCloseCommand(){document.getElementById('commandOverlay')?.classList.remove('active')}
+function uxBuildCommandIndex(){
+    uxCommandIndex=[];
+    for(const [key,cls] of getVisibleClassEntries()){
+        uxCommandIndex.push({type:'Lớp',title:cls.name||key,sub:`${cls.code||''} · ${cls.students?.length||0} học sinh`,action:()=>viewClass(key),text:`${cls.name} ${cls.code} ${cls.schedule}`});
+        const classSize=tuitionClassSize(cls);
+        for(const student of cls.students||[]){
+            const debt=debtOf(student,cls,classSize),owed=debt>0;
+            uxCommandIndex.push({type:owed?'Công nợ':'Học sinh',title:student.name||'Học sinh',
+                sub:`${cls.name} · ${student.phone||student.parentPhone||''} ${owed?'· còn nợ '+money(debt):''}`,
+                action:()=>viewClass(key),text:`${student.name} ${student.phone} ${student.parentPhone} ${student.school} ${student.note} ${owed?'chưa đóng công nợ':''}`});
+        }
+        for(const event of cls.calendarEvents||[]){
+            uxCommandIndex.push({type:'Lịch',title:event.title||cls.name,sub:`${cls.name} · ${event.date||''} ${event.start||''}`,
+                action:()=>setView('schedule'),text:`${event.title} ${cls.name} ${event.date} ${event.note}`});
+        }
+    }
+    uxCommandIndex.unshift(
+        {type:'Lệnh',title:'Tạo lớp mới',sub:'Mở biểu mẫu tạo lớp',action:()=>openCreateClassModal(),text:'tao lop moi'},
+        {type:'Lệnh',title:'Mở công nợ',sub:'Danh sách học phí',action:()=>setView('debts'),text:'cong no chua dong hoc phi'},
+        {type:'Lệnh',title:'Mở lịch học',sub:'Google Calendar style',action:()=>setView('schedule'),text:'lich hoc calendar'}
+    );
+}
+function uxOpenCommand(){
+    uxEnsureShell();
+    const overlay=document.getElementById('commandOverlay'),input=document.getElementById('commandInput');
+    if(!overlay||!input)return;
+    uxBuildCommandIndex();
+    overlay.classList.add('active');input.value='';uxRenderCommand();input.focus();
+}
+function uxCloseCommand(){
+    document.getElementById('commandOverlay')?.classList.remove('active');
+    uxCommandIndex=[];
+    const results=document.getElementById('commandResults');
+    if(results){results._rows=[];results.innerHTML=''}
+}
 function uxRenderCommand(){const box=document.getElementById('commandResults');if(!box)return;const term=String(document.getElementById('commandInput')?.value||'').toLowerCase().trim();let rows=uxCommandIndex.filter(x=>!term || (x.title+' '+x.sub+' '+x.text).toLowerCase().includes(term));if(term.includes('chưa đóng')||term.includes('cong no')||term.includes('công nợ'))rows=uxCommandIndex.filter(x=>x.type==='Công nợ');rows=rows.slice(0,30);box.innerHTML=rows.map((r,i)=>`<div class="command-row ${i===0?'active':''}" data-i="${i}" onclick="uxRunCommand(${i})"><div><b>${esc(r.title)}</b><small>${esc(r.sub||'')}</small></div><span class="command-tag">${esc(r.type)}</span></div>`).join('')||'<div class="command-row"><div><b>Không tìm thấy</b><small>Thử tên lớp, tên học sinh hoặc từ khóa “chưa đóng”.</small></div></div>';box._rows=rows}
 function uxRunCommand(i){const rows=document.getElementById('commandResults')?._rows||[];const r=rows[i];if(!r)return;uxCloseCommand();setTimeout(()=>r.action(),50)}
 function uxCommandKey(e){if(e.key==='Enter'){e.preventDefault();uxRunCommand(0)}if(e.key==='Escape')uxCloseCommand()}
-function uxPostRenderBase(){uxEnsureShell();uxBuildCommandIndex();if(currentView==='dashboard'){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.today-card'))mc.insertAdjacentHTML('afterbegin',uxRenderTodayPanel());if(mc&&!mc.querySelector('.crm-grid'))mc.insertAdjacentHTML('afterbegin',renderCRMOverview())}}
+function uxPostRenderBase(){uxEnsureShell();if(document.getElementById('commandOverlay')?.classList.contains('active')){uxBuildCommandIndex();uxRenderCommand()}if(currentView==='dashboard'){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.today-card'))mc.insertAdjacentHTML('afterbegin',uxRenderTodayPanel());if(mc&&!mc.querySelector('.crm-grid'))mc.insertAdjacentHTML('afterbegin',renderCRMOverview())}}
 const __uxOldShowToast=showToastImplementation;showToastImplementation=function(msg,type='success'){uxAddNotification(msg,type);return __uxOldShowToast(msg,type)};
 const __uxOldRender=renderImplementation;renderImplementation=function(){__uxOldRender();uxPostRender()};
 
@@ -2498,8 +2554,8 @@ function v60PortalStudentRows(){return v60AllStudents().map(x=>({key:x.classKey+
 function openV60Portal(){setView('v60portal')}
 function renderV60Portal(){const rows=v60PortalStudentRows();if(!v60SelectedStudentKey&&rows[0])v60SelectedStudentKey=rows[0].key;const current=rows.find(r=>r.key===v60SelectedStudentKey)||rows[0];const list=rows.map(r=>`<button class="v60-student-btn ${current&&r.key===current.key?'active':''}" onclick="v60SelectedStudentKey='${esc(r.key)}';render()"><b>${esc(r.s.name||'Học sinh')}</b><div class="subtext">${esc(r.cls.name||r.className)} · PH: ${esc(r.s.parentPhone||'chưa có')}</div></button>`).join('')||'<div class="empty-state"><div class="icon">👨‍🎓</div><h3>Chưa có học sinh</h3></div>';let detail=current?v60StudentPortalDetail(current):'<div class="v60-profile"><h2>Chưa có dữ liệu</h2></div>';mainContent.innerHTML=`<div class="panel"><div class="overview-head"><div><div class="overview-title">🚀 Giai đoạn 6.1 · UX Pro<span>Cổng xem nhanh: lịch học, điểm danh, học phí, bài tập, nhận xét AI và báo cáo in/gửi phụ huynh</span></div></div><div class="overview-tools"><button class="btn btn-blue" onclick="v60PrintPortal()">🖨️ In báo cáo</button><button class="btn btn-green" onclick="v60ExportParentCSV()">📊 Xuất CSV phụ huynh</button></div></div><div class="v60-portal-layout"><div class="v60-card"><h3>Danh sách học sinh</h3><div class="v60-student-list">${list}</div></div>${detail}</div></div>`}
 function v60StudentPortalDetail(row){const s=row.s, cls=row.cls;const att=v60AttendanceRate(s), hw=v60HomeworkStatus(s), debt=debtOf(s);const crm=s.crm||{};const logs=(s.learningLogs||s.logs||[]).slice(-5).reverse();const homeworks=(s.homeworks||s.tasks||[]).slice(-5).reverse();return `<div class="v60-profile" id="v60PortalPrintArea"><div class="v60-print-title">Báo cáo học sinh - Kiên Năng</div><div class="v60-profile-head"><div><h2>${esc(s.name||'Học sinh')}</h2><div class="subtext">${esc(cls.name||row.className)} · Khối ${esc(s.grade||'—')} · ${esc(s.school||'—')}</div></div><div><span class="v60-chip">HS: ${esc(s.phone||'—')}</span><span class="v60-chip">PH: ${esc(s.parentPhone||'—')}</span></div></div><div class="v60-two"><div><div class="v60-card"><h3>📌 Tổng quan học tập</h3><p><b>Mục tiêu:</b> ${esc(crm.goal||s.goal||'Chưa cập nhật')}</p><p><b>Điểm đầu vào:</b> ${esc(crm.entryScore||'—')} · <b>Hiện tại:</b> ${esc(crm.currentScore||'—')}</p><p><b>Điểm mạnh:</b> ${esc(crm.strength||'Chưa cập nhật')}</p><p><b>Cần cải thiện:</b> ${esc(crm.weakness||'Chưa cập nhật')}</p><div style="margin-top:10px"><b>Chuyên cần ${att}%</b><div class="v60-progress"><i style="width:${att}%"></i></div></div></div><div class="v60-card"><h3>📚 Bài tập</h3><p>Đã hoàn thành: <b>${hw.done}/${hw.total}</b> ${hw.total?'('+hw.rate+'%)':'· chưa giao bài'}</p>${homeworks.length?homeworks.map(h=>`<div class="v60-report">${esc(h.title||h.name||'Bài tập')}<br><span class="subtext">${esc(h.status||'chưa cập nhật')} ${h.due?'· hạn '+esc(h.due):''}</span></div>`).join(''):'<div class="v60-report">Chưa có bài tập được lưu trong hồ sơ.</div>'}</div></div><div><div class="v60-parent-box">👨‍👩‍👧 <b>Thông tin phụ huynh</b><br>SĐT: ${esc(s.parentPhone||'chưa có')}<br>Ghi chú: ${esc(crm.parentNote||s.parentNote||'Chưa cập nhật')}</div><div class="v60-ai-box">${v60AIComment(s,cls)}</div><div class="v60-card"><h3>📝 Nhật ký học tập gần đây</h3>${logs.length?logs.map(l=>`<div class="v60-report">${esc(l.date||'')} · ${esc(l.content||l.note||l.text||'Nhận xét học tập')}</div>`).join(''):'<div class="v60-report">Chưa có nhật ký học tập. Giáo viên có thể cập nhật trong CRM học sinh.</div>'}</div><div class="v60-card"><h3>💰 Học phí</h3><p>Học phí: <b>${money(s.tuition)}</b></p><p>Đã đóng: <b class="money">${money(s.paid)}</b></p><p>Còn lại: <b class="debt">${money(debt)}</b></p></div></div></div><div class="v60-actions"><button class="btn btn-blue" onclick="openStudentCRMModal('${esc(row.classKey)}',${Number(s.id)})">🎯 Cập nhật CRM</button><button class="btn btn-warn" onclick="openPaymentModal('${esc(row.classKey)}',${Number(s.id)})">💰 Cập nhật học phí</button><button class="btn btn-green" onclick="v60CopyParentReport()">📋 Sao chép báo cáo PH</button></div></div>`}
-function renderV60Overview(){const students=v60AllStudents(), paid=v60PaidRate();const debt=students.filter(x=>debtOf(x.s)>0).length;const strong=students.filter(x=>v60AttendanceRate(x.s)>=80).length;return `<div class="v60-grid"><div class="v60-card"><h3>🚀 Cổng 6.0</h3><div class="big">Portal</div><p class="subtext">Học sinh / phụ huynh / báo cáo nhanh</p><button class="btn btn-blue" style="margin-top:10px" onclick="openV60Portal()">Mở Portal</button></div><div class="v60-card"><h3>👨‍🎓 Hồ sơ đang học</h3><div class="big">${students.length}</div><p class="subtext">Không tính học sinh đã nghỉ</p></div><div class="v60-card"><h3>✅ Chuyên cần tốt</h3><div class="big">${strong}</div><p class="subtext">Học sinh đạt từ 80% điểm danh</p></div><div class="v60-card"><h3>💰 Tỷ lệ thu học phí</h3><div class="big">${paid}%</div><p class="subtext">${debt} học sinh còn công nợ</p></div></div>`}
-function v60ExportParentCSV(){const rows=[['Lop','Hoc sinh','SDT HS','SDT PH','Chuyen can','Hoc phi','Da dong','Con no','AI nhan xet']];v60AllStudents().forEach(x=>rows.push([x.cls.name,x.s.name,x.s.phone||'',x.s.parentPhone||'',v60AttendanceRate(x.s)+'%',x.s.tuition||0,x.s.paid||0,debtOf(x.s),v60AIComment(x.s,x.cls).replace(/<[^>]*>/g,'')]));const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bao_cao_phu_huynh_giai_doan_6_0.csv';a.click();URL.revokeObjectURL(a.href);showToast('Đã xuất báo cáo phụ huynh CSV')}
+function renderV60Overview(){const students=v60AllStudents(), paid=v60PaidRate();const debt=students.filter(x=>debtOf(x.s,x.cls)>0).length;const strong=students.filter(x=>v60AttendanceRate(x.s)>=80).length;return `<div class="v60-grid"><div class="v60-card"><h3>🚀 Cổng 6.0</h3><div class="big">Portal</div><p class="subtext">Học sinh / phụ huynh / báo cáo nhanh</p><button class="btn btn-blue" style="margin-top:10px" onclick="openV60Portal()">Mở Portal</button></div><div class="v60-card"><h3>👨‍🎓 Hồ sơ đang học</h3><div class="big">${students.length}</div><p class="subtext">Không tính học sinh đã nghỉ</p></div><div class="v60-card"><h3>✅ Chuyên cần tốt</h3><div class="big">${strong}</div><p class="subtext">Học sinh đạt từ 80% điểm danh</p></div><div class="v60-card"><h3>💰 Tỷ lệ thu học phí</h3><div class="big">${paid}%</div><p class="subtext">${debt} học sinh còn công nợ</p></div></div>`}
+function v60ExportParentCSV(){const rows=[['Lop','Hoc sinh','SDT HS','SDT PH','Chuyen can','Hoc phi','Da dong','Con no','AI nhan xet']];v60AllStudents().forEach(x=>rows.push([x.cls.name,x.s.name,x.s.phone||'',x.s.parentPhone||'',v60AttendanceRate(x.s)+'%',x.s.tuition||0,x.s.paid||0,debtOf(x.s,x.cls),v60AIComment(x.s,x.cls).replace(/<[^>]*>/g,'')]));const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='bao_cao_phu_huynh_giai_doan_6_0.csv';a.click();URL.revokeObjectURL(a.href);showToast('Đã xuất báo cáo phụ huynh CSV')}
 function v60CopyParentReport(){const row=v60PortalStudentRows().find(r=>r.key===v60SelectedStudentKey)||v60PortalStudentRows()[0];if(!row)return;const s=row.s,cls=row.cls;const text=`BÁO CÁO HỌC SINH\nHọc sinh: ${s.name}\nLớp: ${cls.name}\nChuyên cần: ${v60AttendanceRate(s)}%\nHọc phí còn lại: ${money(debtOf(s))}\nNhận xét: ${v60AIComment(s,cls).replace(/<[^>]*>/g,'')}`;navigator.clipboard?.writeText(text);showToast('Đã sao chép báo cáo để gửi phụ huynh')}
 function v60PrintPortal(){window.print()}
 const __v60OldMarkTabs=markTabsImplementation;markTabsImplementation=function(){__v60OldMarkTabs();document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));if(currentView==='v60portal'){} };
@@ -2515,7 +2571,7 @@ function ux61Save(p){localStorage.setItem(UX61_PREF_KEY,JSON.stringify({...ux61P
 function ux61Apply(){const p=ux61Prefs();document.body.classList.toggle('ux61-compact',p.compact!==false);document.body.classList.toggle('ux61-focus',p.focus===true)}
 function ux61ToggleCompact(){ux61Save({compact:!(ux61Prefs().compact!==false)});ux61Apply();showToast((ux61Prefs().compact!==false)?'Đã bật giao diện gọn':'Đã tắt giao diện gọn')}
 function ux61ToggleFocus(){ux61Save({focus:!ux61Prefs().focus});ux61Apply();showToast(ux61Prefs().focus?'Đã bật chế độ tập trung':'Đã tắt chế độ tập trung')}
-function ux61AttendanceHealth(){const arr=getAllStudents();const active=arr.filter(x=>isStudentAttendanceActive(x.s));const debt=active.filter(x=>debtOf(x.s)>0);let present=0,total=0;active.forEach(x=>{Object.keys(x.s.attendance||{}).forEach(k=>{total++;if(x.s.attendance[k])present++})});const rate=total?Math.round(present*100/total):0;const today=uxTodayEvents().length;return {active:active.length,debt:debt.length,rate,today}}
+function ux61AttendanceHealth(){const arr=getAllStudents();const active=arr.filter(x=>isStudentAttendanceActive(x.s));const debt=active.filter(x=>debtOf(x.s,x.cls)>0);let present=0,total=0;active.forEach(x=>{Object.keys(x.s.attendance||{}).forEach(k=>{total++;if(x.s.attendance[k])present++})});const rate=total?Math.round(present*100/total):0;const today=uxTodayEvents().length;return {active:active.length,debt:debt.length,rate,today}}
 function ux61HealthPanel(){const h=ux61AttendanceHealth();return `<div class="ux61-health"><div class="ux61-health-card"><b>${h.today}</b><span>Lịch cần xử lý hôm nay</span><div class="ux61-progress-small"><i style="width:${Math.min(100,h.today*25)}%"></i></div></div><div class="ux61-health-card"><b>${h.active}</b><span>Học sinh đang học</span><div class="ux61-progress-small"><i style="width:${Math.min(100,h.active?100:0)}%"></i></div></div><div class="ux61-health-card"><b>${h.rate}%</b><span>Tỷ lệ chuyên cần toàn hệ thống</span><div class="ux61-progress-small"><i style="width:${h.rate}%"></i></div></div><div class="ux61-health-card"><b>${h.debt}</b><span>Học sinh còn công nợ</span><div class="ux61-progress-small"><i style="width:${Math.max(0,100-Math.min(100,h.debt*10))}%"></i></div></div></div>`}
 function ux61TopbarExtra(){const top=document.getElementById('uxTopbar');if(!top)return;const right=top.querySelector('div[style*="display:flex"]')||top; if(!document.getElementById('ux61CompactBtn'))right.insertAdjacentHTML('beforeend',`<button class="ux-mode-btn" id="ux61CompactBtn" onclick="ux61ToggleCompact()">📏 Gọn</button><button class="ux-mode-btn" id="ux61FocusBtn" onclick="ux61ToggleFocus()">🎯 Tập trung</button>`)}
 function ux61GoNextUnchecked(){if(currentView!=='detail'||!currentClass)return;const cls=data.classes[currentClass];if(!cls)return;for(let i=1;i<=Number(cls.sessions||0);i++){const key='B'+i;const active=(cls.students||[]).filter(s=>isStudentAttendanceActive(s));if(active.some(s=>!(s.attendance&&Object.prototype.hasOwnProperty.call(s.attendance,key)))){showToast('Gợi ý kiểm tra buổi '+key,'warn');return}}showToast('Các buổi đã có dữ liệu điểm danh')}
@@ -2552,7 +2608,7 @@ function ux65TodayClassEvents(){
     });
     return Array.from(byClass.values()).sort((a,b)=>String(a.start||'99:99').localeCompare(String(b.start||'99:99')));
 }
-function ux65Insights(){const all=getAllStudents();const active=all.filter(x=>isStudentAttendanceActive(x.s));const debts=active.filter(x=>debtOf(x.s)>0);const today=ux65TodayClassEvents();const unchecked=[];today.forEach(ev=>{const cls=ev.cls;if(!cls)return;const hasMarked=(cls.students||[]).some(s=>Object.keys(s.attendance||{}).length);if(!hasMarked)unchecked.push(ev)});return {all,active,debts,today,unchecked}}
+function ux65Insights(){const all=getAllStudents();const active=all.filter(x=>isStudentAttendanceActive(x.s));const debts=active.filter(x=>debtOf(x.s,x.cls)>0);const today=ux65TodayClassEvents();const unchecked=[];today.forEach(ev=>{const cls=ev.cls;if(!cls)return;const hasMarked=(cls.students||[]).some(s=>Object.keys(s.attendance||{}).length);if(!hasMarked)unchecked.push(ev)});return {all,active,debts,today,unchecked}}
 function ux65Notifications(){const i=ux65Insights(), list=[]; if(i.today.length)list.push({t:`Hôm nay có ${i.today.length} lớp có lịch học`,s:'Chỉ hiển thị các lớp có lịch trong ngày để điểm danh nhanh.',type:'ok'}); else list.push({t:'Hôm nay chưa có lịch học',s:'Có thể tạo lịch mới hoặc kiểm tra lại lịch cố định của lớp.',type:'warn'}); if(i.unchecked.length)list.push({t:`${i.unchecked.length} lớp hôm nay có thể chưa điểm danh`,s:i.unchecked.slice(0,3).map(e=>e.cls?.name||e.title).join(', '),type:'warn'}); if(i.debts.length)list.push({t:`${i.debts.length} học sinh còn công nợ`,s:'Có thể kiểm tra trong mục Công nợ khi cần.',type:'warn'}); return list}
 function ux65RenderNotifications(){const list=ux65Notifications();const box=document.getElementById('ux65NotiList');if(box)box.innerHTML=list.map(x=>`<div class="ux65-noti-item ${x.type}"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join('');const c=document.getElementById('ux65NotiCount');if(c){c.style.display=list.length?'flex':'none';c.textContent=list.length}}
 function ux65DashboardPanel(){const i=ux65Insights();const next=i.today.map(ev=>`<div class="ux65-todo"><div><b>${esc(ev.cls?.name||ev.title||'Lịch học')}</b><small>${esc((ev.start||'')+(ev.end?' - '+ev.end:''))}${ev.room?' · '+esc(ev.room):''}${ev.fromFixed&&!ev.start?' · lịch cố định':''}</small></div><button class="btn btn-blue" onclick="viewClass('${esc(ev.classKey||'')}')">Điểm danh</button></div>`).join('')||`<div class="ux65-todo"><div><b>Chưa có lớp hôm nay</b><small>Thầy có thể tạo lịch học hoặc kiểm tra lịch cố định của lớp.</small></div><button class="btn btn-soft" onclick="setView('schedule')">Mở lịch</button></div>`;return `<section class="ux65-dashboard"><div class="ux65-today-main"><div class="ux65-card"><h2>🏠 Hôm nay cần xử lý</h2>${next}</div></div><div class="ux65-right-stack"><div class="ux65-card"><h3>📊 Tóm tắt nhanh</h3><div class="ux65-mini-kpi"><div><b>${i.today.length}</b><span>Lớp có lịch hôm nay</span></div><div><b>${i.active.length}</b><span>HS đang học</span></div><div><b>${i.debts.length}</b><span>Còn công nợ</span></div><div><b>${i.unchecked.length}</b><span>Cần điểm danh</span></div></div></div><div class="ux65-card"><h3>🔎 Tìm kiếm nhanh</h3><p class="subtext">Nhấn <b>Ctrl + K</b> để tìm lớp, học sinh, công nợ, lịch học.</p><button class="btn btn-blue" style="margin-top:10px" onclick="uxOpenCommand()">Mở tìm kiếm</button></div></div></section>`}
@@ -2568,7 +2624,7 @@ function ux70TodayEvents(){try{return (typeof ux65TodayClassEvents==='function'?
 function ux70TomorrowEvents(){const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1);const key=ymd(tomorrow);let arr=[];try{filteredCalendarEvents().forEach(e=>{if(e.date===key)arr.push(e)})}catch(e){}return arr.slice(0,8)}
 function ux70AttendanceRateStudent(s){const keys=Object.keys(s.attendance||{});if(!keys.length)return 0;return Math.round(keys.filter(k=>s.attendance[k]).length*100/keys.length)}
 function ux70ClassTodayDone(cls){if(!cls)return false;const today=ymd(new Date());const dates=cls.sessionDates||[];const idx=dates.findIndex(d=>String(d||'').includes(today));if(idx>=0){const k='B'+(idx+1);return (cls.students||[]).some(s=>s.attendance&&s.attendance[k])}return (cls.students||[]).some(s=>Object.values(s.attendance||{}).some(Boolean))}
-function ux70Insights(){const students=getAllStudents().filter(x=>isStudentAttendanceActive(x.s)&&!isCompletedCourse(x.cls));const today=ux70TodayEvents();const tomorrow=ux70TomorrowEvents();const debts=students.filter(x=>debtOf(x.s)>0);const risk=students.map(x=>({...x,rate:ux70AttendanceRateStudent(x.s),debt:debtOf(x.s)})).filter(x=>x.rate>0&&x.rate<70||x.debt>0).sort((a,b)=>(b.debt-a.debt)||(a.rate-b.rate)).slice(0,8);const done=today.filter(e=>ux70ClassTodayDone(e.cls)).length;return {students,today,tomorrow,debts,risk,done}}
+function ux70Insights(){const students=getAllStudents().filter(x=>isStudentAttendanceActive(x.s)&&!isCompletedCourse(x.cls));const today=ux70TodayEvents();const tomorrow=ux70TomorrowEvents();const debts=students.filter(x=>debtOf(x.s,x.cls)>0);const risk=students.map(x=>({...x,rate:ux70AttendanceRateStudent(x.s),debt:debtOf(x.s,x.cls)})).filter(x=>x.rate>0&&x.rate<70||x.debt>0).sort((a,b)=>(b.debt-a.debt)||(a.rate-b.rate)).slice(0,8);const done=today.filter(e=>ux70ClassTodayDone(e.cls)).length;return {students,today,tomorrow,debts,risk,done}}
 function ux70TimelineHtml(list){if(!list.length)return `<div class="ux71-duty"><div class="time">—</div><div><b>Không có lớp theo lịch hôm nay</b><small>Màn hình chính đã bỏ các khối điểm danh lặp. Vào Lịch học nếu cần xem toàn bộ thời khóa biểu.</small></div><button class="btn btn-soft" onclick="setView('schedule')">Mở lịch</button></div>`;return list.map(ev=>{const done=ux70ClassTodayDone(ev.cls);return `<div class="ux71-duty" style="${colorVarsForClass(ev.classKey,ev.color)}"><div class="time">${esc(uxRangeLabel(ev.start,ev.end)||'Chưa đặt giờ')}</div><div><b>${esc(ev.cls?.name||ev.className||ev.title)}</b><small>${esc(ev.end?uxRangeLabel(ev.start,ev.end):(ev.fromFixed?'Lịch cố định chưa đặt giờ':'Lịch hôm nay'))}${ev.room?' · '+esc(ev.room):''} · ${done?'đã điểm danh':'chưa điểm danh'}</small></div><button class="btn ${done?'btn-green':'btn-primary'}" onclick="viewClass('${esc(ev.classKey)}')">${done?'Xem lớp':'Điểm danh'}</button></div>`}).join('')}
 function ux70SmartItems(i){const arr=[];if(i.today.length)arr.push({type:'ok',t:`Hôm nay có ${i.today.length} lớp, đã xử lý khoảng ${i.done}/${i.today.length} lớp.`});else arr.push({type:'warn',t:'Hôm nay chưa thấy lớp theo lịch cố định hoặc lịch riêng.'});if(i.debts.length)arr.push({type:'warn',t:`Có ${i.debts.length} học sinh còn công nợ, nên ưu tiên kiểm tra trước cuối tuần.`});if(i.risk.length)arr.push({type:'warn',t:`${i.risk.length} học sinh cần chú ý về chuyên cần/công nợ.`});if(!i.risk.length&&i.students.length)arr.push({type:'ok',t:'Tình hình lớp đang ổn, chưa có cảnh báo lớn trong dữ liệu hiện tại.'});if(i.tomorrow.length)arr.push({type:'',t:`Ngày mai có ${i.tomorrow.length} lịch học đã được lên lịch.`});return arr.slice(0,5)}
 function ux70RiskHtml(i){if(!i.risk.length)return '<div class="subtext">Chưa có học sinh rủi ro nổi bật theo dữ liệu hiện tại.</div>';return i.risk.map(x=>`<div class="ux70-risk"><div><b>${esc(x.s.name||'Học sinh')}</b><small>${esc(x.cls.name||x.className)} · Chuyên cần ${x.rate}% · Nợ ${money(x.debt)}</small></div><button class="btn btn-soft" onclick="openStudentCRMModal('${esc(x.classKey)}',${Number(x.s.id)})">CRM</button></div>`).join('')}
@@ -2801,8 +2857,8 @@ ux70Insights=function(){
     const students=getAllStudents().filter(x=>isStudentAttendanceActive(x.s));
     const today=ux70TodayEvents();
     const tomorrow=ux70TomorrowEvents();
-    const debts=students.filter(x=>debtOf(x.s)>0);
-    const risk=students.map(x=>({...x,rate:ux70AttendanceRateStudent(x.s),debt:debtOf(x.s)})).filter(x=>x.rate>0&&x.rate<70||x.debt>0).sort((a,b)=>(b.debt-a.debt)||(a.rate-b.rate)).slice(0,8);
+    const debts=students.filter(x=>debtOf(x.s,x.cls)>0);
+    const risk=students.map(x=>({...x,rate:ux70AttendanceRateStudent(x.s),debt:debtOf(x.s,x.cls)})).filter(x=>x.rate>0&&x.rate<70||x.debt>0).sort((a,b)=>(b.debt-a.debt)||(a.rate-b.rate)).slice(0,8);
     const done=today.filter(e=>todayRealClassDoneForEvent(e)).length;
     return {students,today,tomorrow,debts,risk,done};
 };
@@ -2904,7 +2960,7 @@ ux70Insights=function(){
     const students=getAllStudents().filter(x=>isStudentAttendanceActive(x.s));
     const today=ux70TodayEvents();
     const tomorrow=ux70TomorrowEvents();
-    const debts=students.filter(x=>debtOf(x.s)>0);
+    const debts=students.filter(x=>debtOf(x.s,x.cls)>0);
     const absentStudents=ux75AbsentStudentsAll();
     const done=today.filter(e=>todayRealClassDoneForEvent(e)).length;
     return {students,today,tomorrow,debts,risk:absentStudents,absentStudents,done};
@@ -5100,35 +5156,36 @@ renderDetailView=function(className){
     const currentClassSize=tuitionClassSize(cls);
     const pricingClass=tuitionEffectivePricing(cls,currentClassSize);
     const infoClass={classSize:pricingClass.classSize,currentClassSize,rate:pricingClass.rate,locked:pricingClass.locked,manualOverride:!!pricingClass.manualOverride};
+    const query=q(),mayEdit=canEditClass(cls),classArg=esc(className);
     const students=sortedStudentsOf(cls).filter(s=>{
-        const query=q();
         return !query||[s.name,s.phone,s.parentPhone,s.school,s.grade,s.note].join(' ').toLowerCase().includes(query);
     });
     let header='<th class="col-name">Họ tên</th><th>Liên hệ</th>';
     for(let i=1;i<=cls.sessions;i++){
         const d=cls.sessionDates[i-1]||'';
-        header+=`<th style="text-align:center"><span>B${i}</span> ${canEditClass(cls)?`<button class="edit-date-btn" onclick="openEditDateModal('${esc(className)}',${i-1})">✏️</button>`:''}${d?`<span class="session-date">${esc(d)}</span>`:''}${canEditClass(cls)?`<div class="attendance-session-tools"><button class="attendance-mini-btn" title="Chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${esc(className)}','B${i}',true)">✓ Tất cả</button><button class="attendance-mini-btn clear" title="Bỏ chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${esc(className)}','B${i}',false)">○ Bỏ</button></div>`:''}</th>`;
+        header+=`<th style="text-align:center"><span>B${i}</span> ${mayEdit?`<button class="edit-date-btn" onclick="openEditDateModal('${classArg}',${i-1})">✏️</button>`:''}${d?`<span class="session-date">${esc(d)}</span>`:''}${mayEdit?`<div class="attendance-session-tools"><button class="attendance-mini-btn" title="Chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',true)">✓ Tất cả</button><button class="attendance-mini-btn clear" title="Bỏ chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',false)">○ Bỏ</button></div>`:''}</th>`;
     }
     header+='<th>Phải đóng</th><th>Thao tác</th>';
     let rows='',totalDue=0;
     if(!students.length)rows=`<tr class="empty-row"><td colspan="${cls.sessions+4}">Chưa có học sinh hoặc không khớp tìm kiếm.</td></tr>`;
     for(const st of students){
-        const info=tuitionInfo(st,cls);
+        const info=tuitionInfo(st,cls,currentClassSize);
         if(!info.archivedTransferSource&&!tuitionIsCourseDebtForwarded(st))totalDue+=info.due;
-        const rowClass=isStudentAttendanceActive(st)?'':' class="student-paused-row"';
+        const active=isStudentAttendanceActive(st);
+        const rowClass=active?'':' class="student-paused-row"';
         let row=`<tr${rowClass}><td><div class="student-name long-name">${esc(st.name)}</div><div class="subtext student-profile-mini">${studentStatusChip(st)}${st.grade?' · Lớp '+esc(st.grade):''}${st.school?' · '+esc(st.school):''}${st.transferredTo?' · Sang '+esc(st.transferredTo.className||'lớp mới'):''}</div>${studentCRMMini(st)}</td><td>${esc(st.phone||'—')}<div class="subtext">PH: ${esc(st.parentPhone||'—')}</div></td>`;
+        ensureAttendanceKeys(st,cls);
         for(let i=1;i<=cls.sessions;i++){
             const key='B'+i;
-            ensureAttendanceKeys(st,cls);
             const checked=!!st.attendance[key];
-            row+=`<td class="checkbox-cell">${isStudentAttendanceActive(st)?`<input type="checkbox" ${checked?'checked':''} ${canEditClass(cls)?'':'disabled'} onchange="toggleAttendance('${esc(className)}',${st.id},'${key}')">`:`<span class="attendance-locked">Tắt</span>`}</td>`;
+            row+=`<td class="checkbox-cell">${active?`<input type="checkbox" ${checked?'checked':''} ${mayEdit?'':'disabled'} onchange="toggleAttendance('${classArg}',${st.id},'${key}')">`:`<span class="attendance-locked">Tắt</span>`}</td>`;
         }
         const dueHtml=(info.due>0||info.startSession||info.studentOverride||info.archivedTransferSource)
             ?`<b>${money(info.due)}</b><span class="tuition-formula">${esc(tuitionFormulaText(info))}</span>`
             :`<span class="tuition-not-started">Chưa phát sinh</span><span class="tuition-formula">Tính từ buổi đầu có mặt</span>`;
-        const rowActions=canEditClass(cls)?(info.archivedTransferSource||tuitionIsCourseDebtForwarded(st)
-            ?`<span class="readonly-chip">${info.archivedTransferSource?'Công nợ ở lớp mới':'Nợ đã sang đợt sau'}</span> <button class="btn btn-blue" title="CRM học sinh" onclick="openStudentCRMModal('${esc(className)}',${st.id})">🎯</button> <button class="btn btn-danger" title="Xoá bản ghi cũ" onclick="confirmDeleteStudent('${esc(className)}',${st.id})">🗑️</button>`
-            :`${studentTuitionAction(className,st)} <button class="btn btn-warn" title="Sửa học sinh" onclick="openAddStudentModal('${esc(className)}',${st.id})">✏️</button> <button class="btn btn-green" title="Cập nhật thanh toán" onclick="openPaymentModal('${esc(className)}',${st.id})">💰</button> <button class="btn btn-blue" title="CRM học sinh" onclick="openStudentCRMModal('${esc(className)}',${st.id})">🎯</button> <button class="btn btn-soft" title="Chuyển lớp" onclick="openTransferStudentModal('${esc(className)}',${st.id})">🔁</button> <button class="btn btn-danger" title="Xoá học sinh" onclick="confirmDeleteStudent('${esc(className)}',${st.id})">🗑️</button>`):'<span class="readonly-chip">Chỉ xem</span>';
+        const rowActions=mayEdit?(info.archivedTransferSource||tuitionIsCourseDebtForwarded(st)
+            ?`<span class="readonly-chip">${info.archivedTransferSource?'Công nợ ở lớp mới':'Nợ đã sang đợt sau'}</span> <button class="btn btn-blue" title="CRM học sinh" onclick="openStudentCRMModal('${classArg}',${st.id})">🎯</button> <button class="btn btn-danger" title="Xoá bản ghi cũ" onclick="confirmDeleteStudent('${classArg}',${st.id})">🗑️</button>`
+            :`${studentTuitionAction(className,st)} <button class="btn btn-warn" title="Sửa học sinh" onclick="openAddStudentModal('${classArg}',${st.id})">✏️</button> <button class="btn btn-green" title="Cập nhật thanh toán" onclick="openPaymentModal('${classArg}',${st.id})">💰</button> <button class="btn btn-blue" title="CRM học sinh" onclick="openStudentCRMModal('${classArg}',${st.id})">🎯</button> <button class="btn btn-soft" title="Chuyển lớp" onclick="openTransferStudentModal('${classArg}',${st.id})">🔁</button> <button class="btn btn-danger" title="Xoá học sinh" onclick="confirmDeleteStudent('${classArg}',${st.id})">🗑️</button>`):'<span class="readonly-chip">Chỉ xem</span>';
         rows+=row+`<td class="tuition-due-cell">${dueHtml}</td><td>${rowActions}</td></tr>`;
     }
     let summary=`<tr class="summary-row"><td colspan="2">📊 Tổng điểm danh</td>`;
@@ -5138,7 +5195,7 @@ renderDetailView=function(className){
         summary+=`<td style="text-align:center">${count}/${activeStudents.length}</td>`;
     }
     summary+=`<td class="tuition-due-cell"><b>${money(totalDue)}</b><span class="tuition-formula">Tổng phải đóng đang hiển thị</span></td><td></td></tr>`;
-    mainContent.innerHTML=`<div class="detail-view attendance-clean-view"><div class="detail-header"><div><h2>📘 ${esc(cls.name||className)} <span class="class-code">Mã: ${esc(cls.code||className)}</span><span class="course-chip ${cls.courseStatus==='completed'?'old':'current'}">${courseLabel(cls)}</span>${infoClass.manualOverride?'<span class="tuition-custom-chip">Học phí đặt riêng</span>':''}${privateClassChip(cls)}<small>${students.length} học sinh · ${cls.sessions} buổi · ${esc(cls.schedule||'Chưa có lịch học')} · Mức ${money(infoClass.rate)}/buổi (${infoClass.manualOverride?'quản trị đặt riêng':(infoClass.locked?'đã chốt theo '+infoClass.classSize+' HS':'tạm tính theo '+infoClass.currentClassSize+' HS')})</small></h2></div><div class="actions" style="border:none;padding:0"><button class="btn btn-gray" onclick="goBack()">← Quay lại</button>${canEditClass(cls)?`<button class="btn btn-green" onclick="openAddStudentModal('${esc(className)}')">➕ Thêm HS</button><button class="btn btn-blue" onclick="openBatchPaymentModal('${esc(className)}')">💵 Nhập tiền cả lớp</button>${isAdmin()?`<button class="btn btn-blue tuition-admin-btn" onclick="openClassTuitionModal('${esc(className)}')">💵 Sửa học phí</button>`:''}<button class="btn btn-warn" onclick="openCreateClassModal('${esc(className)}')">✏️ Sửa lớp</button><button class="btn btn-blue" onclick="openNewCourseModal('${esc(className)}')">🔁 Tạo đợt mới</button>${canDeleteClass(cls)?`<button class="btn btn-danger" onclick="confirmDeleteClass('${esc(className)}')">🗑️ Xoá lớp</button>`:''}`:''}</div></div>${getAbsentSummaryHtml(cls).replace('absent-box','attendance-summary-bar')}<div class="table-scroll"><table class="data-table attendance-table"><thead><tr>${header}</tr></thead><tbody>${rows}${summary}</tbody></table></div></div>`;
+    mainContent.innerHTML=`<div class="detail-view attendance-clean-view"><div class="detail-header"><div><h2>📘 ${esc(cls.name||className)} <span class="class-code">Mã: ${esc(cls.code||className)}</span><span class="course-chip ${cls.courseStatus==='completed'?'old':'current'}">${courseLabel(cls)}</span>${infoClass.manualOverride?'<span class="tuition-custom-chip">Học phí đặt riêng</span>':''}${privateClassChip(cls)}<small>${students.length} học sinh · ${cls.sessions} buổi · ${esc(cls.schedule||'Chưa có lịch học')} · Mức ${money(infoClass.rate)}/buổi (${infoClass.manualOverride?'quản trị đặt riêng':(infoClass.locked?'đã chốt theo '+infoClass.classSize+' HS':'tạm tính theo '+infoClass.currentClassSize+' HS')})</small></h2></div><div class="actions" style="border:none;padding:0"><button class="btn btn-gray" onclick="goBack()">← Quay lại</button>${mayEdit?`<button class="btn btn-green" onclick="openAddStudentModal('${classArg}')">➕ Thêm HS</button><button class="btn btn-blue" onclick="openBatchPaymentModal('${classArg}')">💵 Nhập tiền cả lớp</button>${isAdmin()?`<button class="btn btn-blue tuition-admin-btn" onclick="openClassTuitionModal('${classArg}')">💵 Sửa học phí</button>`:''}<button class="btn btn-warn" onclick="openCreateClassModal('${classArg}')">✏️ Sửa lớp</button><button class="btn btn-blue" onclick="openNewCourseModal('${classArg}')">🔁 Tạo đợt mới</button>${canDeleteClass(cls)?`<button class="btn btn-danger" onclick="confirmDeleteClass('${classArg}')">🗑️ Xoá lớp</button>`:''}`:''}</div></div>${getAbsentSummaryHtml(cls).replace('absent-box','attendance-summary-bar')}<div class="table-scroll"><table class="data-table attendance-table"><thead><tr>${header}</tr></thead><tbody>${rows}${summary}</tbody></table></div></div>`;
 };
 
 renderDebtsImplementation=function(){
@@ -5409,22 +5466,28 @@ function tuitionHydrateTransferLinks(){
             sources.push({cls,st});
         }
     }
+    const links=[];
+    for(const item of sources){
+        const target=tuitionTransferTarget(item.st).st;
+        if(target&&item.st.transferTuitionSnapshot)links.push({...item,target});
+    }
     const passes=Math.max(2,sources.length+1);
     for(let pass=0;pass<passes;pass++){
-        for(const item of sources){
-            const snap=item.st.transferTuitionSnapshot;
-            const target=tuitionTransferTarget(item.st);
-            if(!target.st||!snap)continue;
-            target.st.transferCarryDue=Math.max(0,Number(snap.totalDue)||0);
-            const history=Array.isArray(target.st.transferTuitionHistory)?target.st.transferTuitionHistory:[];
-            const entry=tuitionTransferHistoryEntry(item.st,item.cls,snap);
-            target.st.transferTuitionHistory=[...history.filter(x=>String(x.id)!==entry.id),entry];
-            if(tuitionIsArchivedTransferSource(target.st)&&target.st.transferTuitionSnapshot?.migrated){
-                const targetSnap=target.st.transferTuitionSnapshot;
-                targetSnap.priorCarryDue=target.st.transferCarryDue;
-                targetSnap.totalDue=(Number(targetSnap.localDue)||0)+target.st.transferCarryDue;
+        let changed=false;
+        for(const {st,cls,target} of links){
+            const snap=st.transferTuitionSnapshot;
+            target.transferCarryDue=Math.max(0,Number(snap.totalDue)||0);
+            const history=Array.isArray(target.transferTuitionHistory)?target.transferTuitionHistory:[];
+            const entry=tuitionTransferHistoryEntry(st,cls,snap);
+            target.transferTuitionHistory=[...history.filter(row=>String(row.id)!==entry.id),entry];
+            if(tuitionIsArchivedTransferSource(target)&&target.transferTuitionSnapshot?.migrated){
+                const targetSnap=target.transferTuitionSnapshot,total=(Number(targetSnap.localDue)||0)+target.transferCarryDue;
+                if(targetSnap.priorCarryDue!==target.transferCarryDue||targetSnap.totalDue!==total)changed=true;
+                targetSnap.priorCarryDue=target.transferCarryDue;
+                targetSnap.totalDue=total;
             }
         }
+        if(!changed)break;
     }
 }
 
@@ -5457,13 +5520,13 @@ function tuitionInfoForActiveStudent(st,cls,currentClassSize=tuitionClassSize(cl
         courseDebtForwardedSource:tuitionIsCourseDebtForwarded(st)
     },st,cls);
 }
-tuitionInfo=function(st,cls){
+tuitionInfo=function(st,cls,currentClassSize=tuitionClassSize(cls)){
     const sessions=Math.max(0,Number(cls?.sessions)||0);
     if(tuitionIsArchivedTransferSource(st)){
         const snap=st.transferTuitionSnapshot||tuitionBuildTransferSnapshot(st,cls,true);
         return {
-            classSize:Number(snap.classSize)||tuitionClassSize(cls),
-            rate:(snap.rate!==''&&snap.rate!==null&&snap.rate!==undefined&&Number.isFinite(Number(snap.rate))&&Number(snap.rate)>=0)?Number(snap.rate):tuitionRateForSize(tuitionClassSize(cls)),
+            classSize:Number(snap.classSize)||currentClassSize,
+            rate:(snap.rate!==''&&snap.rate!==null&&snap.rate!==undefined&&Number.isFinite(Number(snap.rate))&&Number(snap.rate)>=0)?Number(snap.rate):tuitionRateForSize(currentClassSize),
             sessions,startSession:Number(snap.startSession)||0,
             endSession:Number(snap.endSession)||0,
             billableSessions:Number(snap.localBillableSessions)||0,
@@ -5475,7 +5538,7 @@ tuitionInfo=function(st,cls){
             archivedTransferSource:true
         };
     }
-    return tuitionInfoForActiveStudent(st,cls);
+    return tuitionInfoForActiveStudent(st,cls,currentClassSize);
 };
 function tuitionRemainingSessionsText(info){
     if(!info.billableSessions)return '0 buổi còn lại';
@@ -5524,7 +5587,7 @@ tuitionApplyClass=function(cls){
     cls.feePerSession=rate;
     cls.defaultFee=(Math.max(0,Number(cls.sessions)||0))*rate;
     (cls.students||[]).forEach(st=>{
-        const info=tuitionInfo(st,cls);
+        const info=tuitionInfo(st,cls,currentClassSize);
         st.tuition=info.due;
         st.tuitionCalculation={
             mode:'session-tier-course-debt-v11.6',
@@ -6072,6 +6135,16 @@ function syncCanonical(value){
     return '{'+Object.keys(value).sort().map(key=>JSON.stringify(key)+':'+syncCanonical(value[key])).join(',')+'}';
 }
 function syncSame(a,b){return syncCanonical(a)===syncCanonical(b)}
+function syncEqualPayload(a,b){
+    if(a===b)return true;
+    if(a===null||b===null||typeof a!=='object'||typeof b!=='object')return false;
+    const isList=Array.isArray(a);
+    if(isList!==Array.isArray(b))return false;
+    if(isList)return a.length===b.length&&a.every((value,index)=>syncEqualPayload(value,b[index]));
+    const keys=Object.keys(a);
+    return keys.length===Object.keys(b).length&&
+        keys.every(key=>Object.prototype.hasOwnProperty.call(b,key)&&syncEqualPayload(a[key],b[key]));
+}
 function syncCopyMap(map){return new Map([...map.entries()].map(([id,payload])=>[id,syncClone(payload)]))}
 function syncCopySnapshot(snapshot){
     const out=syncEmptySnapshot();PARTITION_KINDS.forEach(kind=>out[kind]=syncCopyMap(snapshot[kind]||new Map()));return out;
@@ -6085,7 +6158,7 @@ function syncStripSystemFields(raw){
     return payload;
 }
 function syncWrapPayload(payload,kind,version,commitId=''){
-    return syncFirestoreSafe({...syncClone(payload),__schemaVersion:PARTITION_SCHEMA_VERSION,__version:Number(version)||1,__kind:kind,__updatedAt:new Date().toISOString(),__updatedBy:getActiveUserId(),__commitId:commitId||''});
+    return syncFirestoreSafe({...payload,__schemaVersion:PARTITION_SCHEMA_VERSION,__version:Number(version)||1,__kind:kind,__updatedAt:new Date().toISOString(),__updatedBy:getActiveUserId(),__commitId:commitId||''});
 }
 function syncCollectionRef(kind){
     if(!syncCenterRef)throw new Error('Chưa khởi tạo trung tâm dữ liệu');
@@ -6113,33 +6186,35 @@ function syncCurrentStudentAccessKeys(){
     if(uid)keys.push('uid:'+uid);if(email)keys.push('email:'+email);return [...new Set(keys)];
 }
 function syncBuildPartitionSnapshot(){
-    const snapshot=syncEmptySnapshot();
+    const snapshot=syncEmptySnapshot(),centerId=getFirestoreCenterId();
     const metaPayload={};
     /* Nhật ký có collection riêng; không sao chép lại hàng trăm mục vào meta mỗi lần lưu. */
     Object.entries(data||{}).forEach(([key,value])=>{if(key!=='classes'&&key!=='activityLog')metaPayload[key]=syncClone(value)});
-    metaPayload.storageSchema={version:PARTITION_SCHEMA_VERSION,mode:'partitioned-firestore',centerId:getFirestoreCenterId(),updatedAt:String(data?.meta?.updatedAt||'')};
+    metaPayload.storageSchema={version:PARTITION_SCHEMA_VERSION,mode:'partitioned-firestore',centerId,updatedAt:String(data?.meta?.updatedAt||'')};
     metaPayload.securitySchema={...(metaPayload.securitySchema||{}),version:ACCESS_SCHEMA_VERSION,mode:'server-enforced-rbac'};
     snapshot.meta.set('main',metaPayload);
     for(const [classKey,sourceClass] of Object.entries(data.classes||{})){
         const cls=sourceClass||{};const classId=String(cls.id||classKey);const classDocId=syncDocId('class',classId);
-        const classPayload=syncClone(cls);delete classPayload.students;delete classPayload.calendarEvents;
+        const {students:roster,calendarEvents:events,...classFields}=cls;
+        const students=roster||[],calendarEvents=events||[];
+        const classPayload=syncClone(classFields);
         const teacherId=syncClassTeacherId(cls);const classAccessKeys=syncClassStudentAccessKeys(cls);
-        classPayload.id=classId;classPayload.classKey=classId;classPayload.teacherId=teacherId;classPayload.centerId=getFirestoreCenterId();classPayload.studentAccessKeys=classAccessKeys;classPayload.accessSchemaVersion=ACCESS_SCHEMA_VERSION;classPayload.studentCount=(cls.students||[]).length;classPayload.eventCount=(cls.calendarEvents||[]).length;
+        classPayload.id=classId;classPayload.classKey=classId;classPayload.teacherId=teacherId;classPayload.centerId=centerId;classPayload.studentAccessKeys=classAccessKeys;classPayload.accessSchemaVersion=ACCESS_SCHEMA_VERSION;classPayload.studentCount=students.length;classPayload.eventCount=calendarEvents.length;
         snapshot.classes.set(classDocId,classPayload);
-        (cls.students||[]).forEach(st=>{
-            const recordId=syncStudentRecordId(cls,st);const profile=syncClone(st);const studentAccessKeys=syncStudentAccessKeys(st);
-            const attendancePayload={recordId,classId,studentId:st.id,firestoreId:st.firestoreId||'',teacherId,centerId:getFirestoreCenterId(),studentAccessKeys,accessSchemaVersion:ACCESS_SCHEMA_VERSION,attendance:syncClone(st.attendance||{}),attendanceStartSession:Number(st.attendanceStartSession||st.joinSession||st.startSession||0)};
-            delete profile.attendance;delete profile.attendanceStartSession;
-            const paymentPayload={recordId,classId,studentId:st.id,firestoreId:st.firestoreId||'',studentName:st.name||'',teacherId,centerId:getFirestoreCenterId(),studentAccessKeys,accessSchemaVersion:ACCESS_SCHEMA_VERSION};
-            PARTITION_PAYMENT_FIELDS.forEach(field=>{if(Object.prototype.hasOwnProperty.call(profile,field)){paymentPayload[field]=syncClone(profile[field]);delete profile[field]}});
-            profile.recordId=recordId;profile.classId=classId;profile.classKey=classId;profile.teacherId=teacherId;profile.centerId=getFirestoreCenterId();profile.studentAccessKeys=studentAccessKeys;profile.accessSchemaVersion=ACCESS_SCHEMA_VERSION;
+        students.forEach(st=>{
+            const recordId=syncStudentRecordId(cls,st);const {attendance,attendanceStartSession,...studentFields}=st;
+            const profile=syncClone(studentFields);const studentAccessKeys=syncStudentAccessKeys(st);
+            const attendancePayload={recordId,classId,studentId:st.id,firestoreId:st.firestoreId||'',teacherId,centerId,studentAccessKeys,accessSchemaVersion:ACCESS_SCHEMA_VERSION,attendance:syncClone(attendance||{}),attendanceStartSession:Number(attendanceStartSession||st.joinSession||st.startSession||0)};
+            const paymentPayload={recordId,classId,studentId:st.id,firestoreId:st.firestoreId||'',studentName:st.name||'',teacherId,centerId,studentAccessKeys,accessSchemaVersion:ACCESS_SCHEMA_VERSION};
+            PARTITION_PAYMENT_FIELDS.forEach(field=>{if(Object.prototype.hasOwnProperty.call(profile,field)){paymentPayload[field]=profile[field];delete profile[field]}});
+            profile.recordId=recordId;profile.classId=classId;profile.classKey=classId;profile.teacherId=teacherId;profile.centerId=centerId;profile.studentAccessKeys=studentAccessKeys;profile.accessSchemaVersion=ACCESS_SCHEMA_VERSION;
             snapshot.students.set(recordId,profile);
             snapshot.attendance.set(recordId,attendancePayload);
             snapshot.payments.set(recordId,paymentPayload);
         });
-        (cls.calendarEvents||[]).forEach((event,index)=>{
+        calendarEvents.forEach((event,index)=>{
             const recordId=syncEventRecordId(cls,event,index);
-            snapshot.events.set(recordId,{...syncClone(event),recordId,classId,classKey:classId,teacherId,centerId:getFirestoreCenterId(),studentAccessKeys:classAccessKeys,accessSchemaVersion:ACCESS_SCHEMA_VERSION});
+            snapshot.events.set(recordId,{...syncClone(event),recordId,classId,classKey:classId,teacherId,centerId,studentAccessKeys:classAccessKeys,accessSchemaVersion:ACCESS_SCHEMA_VERSION});
         });
     }
     return snapshot;
@@ -6157,11 +6232,10 @@ function syncBuildDataFromSnapshot(snapshot){
     }
     for(const [recordId,profile0] of snapshot.students){
         const profile=syncClone(profile0);const classId=String(profile.classId||profile.classKey||'');const cls=syncClassById(next.classes,classId);if(!cls)continue;
-        const attendance=syncClone(snapshot.attendance.get(recordId)||{});const payment=syncClone(snapshot.payments.get(recordId)||{});
-        ['recordId','classId','studentId','firestoreId','teacherId','centerId','studentAccessKeys','accessSchemaVersion'].forEach(key=>delete attendance[key]);
+        const attendance=snapshot.attendance.get(recordId)||{};const payment=syncClone(snapshot.payments.get(recordId)||{});
         ['recordId','classId','studentId','firestoreId','studentName','teacherId','centerId','studentAccessKeys','accessSchemaVersion'].forEach(key=>delete payment[key]);
         delete profile.recordId;delete profile.studentAccessKeys;delete profile.accessSchemaVersion;
-        const student={...profile,...payment,attendance:attendance.attendance||{},attendanceStartSession:Number(attendance.attendanceStartSession||profile.attendanceStartSession||0)};
+        const student={...profile,...payment,attendance:syncClone(attendance.attendance||{}),attendanceStartSession:Number(attendance.attendanceStartSession||profile.attendanceStartSession||0)};
         cls.students.push(student);
     }
     for(const [recordId,event0] of snapshot.events){
@@ -6182,7 +6256,7 @@ function syncDiffSnapshots(base,current){
     const operations=[];
     PARTITION_KINDS.forEach(kind=>{
         const oldMap=base[kind]||new Map(),newMap=current[kind]||new Map();
-        for(const [id,payload] of newMap){if(!oldMap.has(id)||!syncSame(oldMap.get(id),payload))operations.push({kind,id,type:'set',payload})}
+        for(const [id,payload] of newMap){if(!oldMap.has(id)||!syncEqualPayload(oldMap.get(id),payload))operations.push({kind,id,type:'set',payload})}
         for(const id of oldMap.keys()){if(!newMap.has(id))operations.push({kind,id,type:'delete'})}
     });
     return operations;
@@ -6815,8 +6889,14 @@ function accountingEntryDelta(entry){
     const amount=Math.max(0,Number(entry?.amount)||0);return entry?.direction==='out'?-amount:amount;
 }
 function accountingLedgerSum(st){return (Array.isArray(st?.paymentLedger)?st.paymentLedger:[]).reduce((sum,entry)=>sum+accountingEntryDelta(entry),0)}
+const normalizedPaymentLedgers=new WeakMap();
 function accountingEnsureLedger(st,cls){
-    if(!st)return 0;let created=0;const paid=Math.max(0,Math.round(Number(st.paid)||0)),origin=accountingLedgerOrigin(st,cls),seen=new Set(),ledger=[];
+    if(!st)return 0;
+    const paid=Math.max(0,Math.round(Number(st.paid)||0));
+    if(normalizedPaymentLedgers.has(st)&&normalizedPaymentLedgers.get(st)===st.paymentLedger&&
+        st.paymentLedgerVersion===STEP5_ACCOUNTING_VERSION&&st.paymentLedgerTotal===paid)return 0;
+    let created=0;
+    const origin=accountingLedgerOrigin(st,cls),seen=new Set(),ledger=[];
     (Array.isArray(st.paymentLedger)?st.paymentLedger:[]).forEach((entry,index)=>{
         if(!entry||typeof entry!=='object')return;
         const id=String(entry.id||syncDocId('txn',accountingChainId(st)+'|'+origin.classId+'|legacy-'+index));if(seen.has(id))return;seen.add(id);
@@ -6830,7 +6910,7 @@ function accountingEnsureLedger(st,cls){
         const delta=paid-total,id=syncDocId('reconcile',accountingChainId(st)+'|'+origin.classId+'|'+total+'|'+paid);
         if(!seen.has(id)){ledger.push({id,version:STEP5_ACCOUNTING_VERSION,type:'reconciliation',source:'automatic-reconciliation',direction:delta<0?'out':'in',amount:Math.abs(delta),delta,previousPaid:total,nextPaid:paid,at:new Date().toISOString(),classId:origin.classId,className:origin.className,classCode:origin.classCode,studentId:String(st.firestoreId||st.id||''),studentName:String(st.name||''),actorUid:getActiveUserId()||'system',actorName:getActiveUserName()||'Hệ thống',method:'adjustment',note:'Đối chiếu tổng đã đóng với dữ liệu hiện có'});created++;total=paid}
     }
-    st.paymentLedger=ledger;st.paymentLedgerVersion=STEP5_ACCOUNTING_VERSION;st.paymentLedgerTotal=paid;if(created)st.paymentLedgerUpdatedAt=new Date().toISOString();return created;
+    st.paymentLedger=ledger;st.paymentLedgerVersion=STEP5_ACCOUNTING_VERSION;st.paymentLedgerTotal=paid;normalizedPaymentLedgers.set(st,ledger);if(created)st.paymentLedgerUpdatedAt=new Date().toISOString();return created;
 }
 function accountingHydrateAllLedgers(){
     let created=0;for(const cls of Object.values(data.classes||{}))for(const st of (cls.students||[]))created+=accountingEnsureLedger(st,cls);return created;
@@ -6843,13 +6923,21 @@ function accountingSetPaid(st,cls,nextPaid,meta={}){
     accountingEnsureLedger(st,cls);const previousPaid=Math.max(0,Math.round(Number(st.paid)||0));nextPaid=Math.max(0,Math.round(Number(nextPaid)||0));const delta=nextPaid-previousPaid;if(!delta)return null;
     const origin={classId:String(cls?.id||''),className:String(cls?.name||''),classCode:String(cls?.code||'')},at=accountingTransactionAt(meta.date),id=syncDocId('txn',accountingChainId(st)+'|'+origin.classId+'|'+at+'|'+delta+'|'+Math.random());
     const entry={id,version:STEP5_ACCOUNTING_VERSION,type:delta>0?'receipt':'adjustment',source:String(meta.source||'single-entry'),direction:delta<0?'out':'in',amount:Math.abs(delta),delta,previousPaid,nextPaid,at,classId:origin.classId,className:origin.className,classCode:origin.classCode,studentId:String(st.firestoreId||st.id||''),studentName:String(st.name||''),actorUid:getActiveUserId(),actorName:getActiveUserName(),method:String(meta.method||'other'),note:String(meta.note||'').trim()};
-    st.paymentLedger=[...(st.paymentLedger||[]),entry];st.paid=nextPaid;st.paymentLedgerTotal=nextPaid;st.paymentLedgerVersion=STEP5_ACCOUNTING_VERSION;st.paymentLedgerUpdatedAt=new Date().toISOString();st.updatedAt=st.paymentLedgerUpdatedAt;return entry;
+    st.paymentLedger=[...(st.paymentLedger||[]),entry];st.paid=nextPaid;st.paymentLedgerTotal=nextPaid;st.paymentLedgerVersion=STEP5_ACCOUNTING_VERSION;st.paymentLedgerUpdatedAt=new Date().toISOString();st.updatedAt=st.paymentLedgerUpdatedAt;normalizedPaymentLedgers.set(st,st.paymentLedger);return entry;
 }
 function accountingRows(entries=getAllStudents()){
-    return (entries||[]).filter(row=>row?.s&&!tuitionIsArchivedTransferSource(row.s)).map(row=>{
-        accountingEnsureLedger(row.s,row.cls);const forwarded=tuitionIsCourseDebtForwarded(row.s),info=tuitionInfo(row.s,row.cls),due=forwarded?0:Math.max(0,Number(info.due)||0),paid=Math.max(0,Number(row.s.paid)||0),debt=forwarded?0:Math.max(0,due-paid),overpaid=Math.max(0,paid-due);
-        return {...row,info,due,paid,debt,overpaid,forwarded,transactions:[...(row.s.paymentLedger||[])]};
-    });
+    const classSizes=new Map(),rows=[];
+    for(const row of entries||[]){
+        if(!row?.s||tuitionIsArchivedTransferSource(row.s))continue;
+        const {s,cls}=row;
+        if(!classSizes.has(cls))classSizes.set(cls,tuitionClassSize(cls));
+        accountingEnsureLedger(s,cls);
+        const forwarded=tuitionIsCourseDebtForwarded(s),info=tuitionInfo(s,cls,classSizes.get(cls));
+        const due=forwarded?0:Math.max(0,Number(info.due)||0),paid=Math.max(0,Number(s.paid)||0);
+        const debt=forwarded?0:Math.max(0,due-paid),overpaid=Math.max(0,paid-due);
+        rows.push({...row,info,due,paid,debt,overpaid,forwarded,transactions:[...(s.paymentLedger||[])]});
+    }
+    return rows;
 }
 function accountingLedgerEntries(entries=getAllStudents()){
     const byId=new Map();(entries||[]).forEach(row=>{if(!row?.s)return;accountingEnsureLedger(row.s,row.cls);(row.s.paymentLedger||[]).forEach(entry=>{const id=String(entry.id||'');if(id&&!byId.has(id))byId.set(id,{...entry,studentName:entry.studentName||row.s.name||'',className:entry.className||row.cls?.name||'',classId:entry.classId||row.cls?.id||''})})});
@@ -6858,9 +6946,26 @@ function accountingLedgerEntries(entries=getAllStudents()){
 accountingRevenueRows=function(entries=getAllStudents()){return accountingRows(entries)};
 accountingDebtRows=function(entries=getAllStudents()){return accountingRows(entries).filter(row=>!row.forwarded)};
 accountingPaidTotal=function(entries=getAllStudents()){return Math.max(0,accountingLedgerEntries(entries).reduce((sum,entry)=>sum+accountingEntryDelta(entry),0))};
-accountingPaidForClass=function(cls){const classId=String(cls?.id||'');return Math.max(0,accountingLedgerEntries(getAllStudents()).filter(entry=>String(entry.classId||'')===classId).reduce((sum,entry)=>sum+accountingEntryDelta(entry),0))};
+function accountingPaidByClass(ledger=accountingLedgerEntries()){
+    const totals=new Map();
+    for(const entry of ledger){
+        const id=String(entry.classId||'');
+        totals.set(id,(totals.get(id)||0)+accountingEntryDelta(entry));
+    }
+    return totals;
+}
+accountingPaidForClass=function(cls,totals=accountingPaidByClass()){
+    return Math.max(0,totals.get(String(cls?.id||''))||0);
+};
 accountingDebtForClass=function(cls){return accountingRows((cls?.students||[]).map(st=>({s:st,cls}))).reduce((sum,row)=>sum+row.debt,0)};
-debtOf=function(st,cls=null){if(tuitionIsArchivedTransferSource(st)||tuitionIsCourseDebtForwarded(st))return 0;const owner=cls||tuitionFindClassForStudent(st);if(!owner)return Math.max(0,(Number(st?.tuition)||0)-(Number(st?.paid)||0));return accountingRows([{s:st,cls:owner}])[0]?.debt||0};
+debtOf=function(st,cls=null,classSize){
+    if(tuitionIsArchivedTransferSource(st)||tuitionIsCourseDebtForwarded(st))return 0;
+    const owner=cls||tuitionFindClassForStudent(st);
+    if(!owner)return Math.max(0,(Number(st?.tuition)||0)-(Number(st?.paid)||0));
+    if(!st)return 0;
+    const due=Math.max(0,Number(tuitionInfo(st,owner,classSize).due)||0),paid=Math.max(0,Number(st.paid)||0);
+    return Math.max(0,due-paid);
+};
 function accountingLedgerShape(payload){return {version:String(payload?.paymentLedgerVersion||''),total:Number(payload?.paymentLedgerTotal)||0,ledger:payload?.paymentLedger||[]}}
 async function accountingUpgradeLedgersIfNeeded(){
     if(isStudent()||!['superadmin','admin','teacher'].includes(getActiveUserRole()))return 0;accountingHydrateAllLedgers();const current=syncBuildPartitionSnapshot();let operations=[];
@@ -6904,10 +7009,24 @@ function openPaymentLedgerModal(){
 function exportPaymentLedgerCSV(){
     if(isStudent())return;const rows=[['Thoi gian','Hoc sinh','Lop','Hinh thuc','Loai','So tien bien dong','Tong truoc','Tong sau','Ghi chu','Nguoi ghi']];accountingLedgerEntries().forEach(entry=>rows.push([entry.at||'',entry.studentName||'',entry.className||'',paymentMethodLabel(entry.method),entry.type||'',accountingEntryDelta(entry),Number(entry.previousPaid)||0,Number(entry.nextPaid)||0,entry.note||'',entry.actorName||entry.actorUid||'']));const csv=rows.map(row=>row.map(value=>'"'+String(value).replace(/"/g,'""')+'"').join(',')).join('\n');download(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),'so-giao-dich-hoc-phi-'+new Date().toISOString().slice(0,10)+'.csv');showToast('Đã xuất sổ giao dịch học phí');
 }
+const DEBT_PAGE_SIZE=50;
+let debtPage=1,debtPageQuery='',debtPrinting=false;
+function loadMoreDebtRows(){debtPage++;renderDebts()}
+window.addEventListener('beforeprint',()=>{
+    if(currentView!=='debts')return;
+    debtPrinting=true;renderDebts();
+});
+window.addEventListener('afterprint',()=>{
+    if(!debtPrinting)return;
+    debtPrinting=false;
+    if(currentView==='debts')renderDebts();
+});
 renderDebtsImplementation=function(){
     tuitionApplyAll();const query=q(),all=accountingRows();let items=all.filter(row=>row.debt>0||query);items=items.filter(row=>!query||[row.className,row.s.name,row.s.phone,row.s.parentPhone,row.s.school,row.s.note].join(' ').toLowerCase().includes(query));const totalDue=all.reduce((s,r)=>s+r.due,0),totalPaid=accountingPaidTotal(),totalDebt=all.reduce((s,r)=>s+r.debt,0),totalOverpaid=all.reduce((s,r)=>s+r.overpaid,0);
-    const rows=items.map(row=>{const last=[...row.transactions].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))[0];return `<tr><td><b>${esc(row.s.name)}</b><div class="subtext">${esc(row.className)} · ${esc(row.s.school||'')}</div></td><td>${esc(row.s.phone||'—')}<div class="subtext">PH: ${esc(row.s.parentPhone||'—')}</div></td><td><b>${money(row.due)}</b><span class="tuition-formula">${esc(tuitionFormulaText(row.info))}</span></td><td class="money"><b>${money(row.paid)}</b><span class="tuition-formula">${row.transactions.length} bút toán${last?' · gần nhất '+new Date(last.at).toLocaleDateString('vi-VN'):''}</span></td><td class="debt"><b>${money(row.debt)}</b>${row.overpaid?`<span class="tuition-formula money">Dư ${money(row.overpaid)}</span>`:''}</td><td>${esc(row.s.paymentNote||row.s.note||'')}</td><td>${canEditClass(row.cls)?`<button class="btn btn-green" onclick="openPaymentModal('${esc(row.classKey)}',${row.s.id})">💰 Ghi khoản thu</button>`:'<span class="readonly-chip">Chỉ xem</span>'}</td></tr>`}).join('')||'<tr class="empty-row"><td colspan="7">Không có công nợ.</td></tr>';
-    mainContent.innerHTML=`<div class="panel"><div class="debt-pro-head"><div><h2>💰 Công nợ và sổ thu học phí</h2><p>Một nguồn kế toán duy nhất: học phí phải đóng, tổng đã thu, công nợ chuyển tiếp và từng bút toán thu/điều chỉnh.</p></div><button class="btn btn-blue" onclick="openPaymentLedgerModal()">📒 Mở sổ giao dịch</button></div><div class="debt-pro-kpis"><div class="debt-pro-kpi"><b>${money(totalDue)}</b><span>Tổng phải đóng</span></div><div class="debt-pro-kpi"><b>${money(totalPaid)}</b><span>Tổng thu ròng</span></div><div class="debt-pro-kpi"><b>${money(totalDebt)}</b><span>Tổng còn nợ</span></div><div class="debt-pro-kpi"><b>${money(totalOverpaid)}</b><span>Tổng đóng dư</span></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Học sinh</th><th>Liên hệ</th><th>Phải đóng</th><th>Đã đóng</th><th>Còn nợ</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table></div></div>`;
+    if(query!==debtPageQuery){debtPageQuery=query;debtPage=1}
+    const shown=debtPrinting?items:items.slice(0,debtPage*DEBT_PAGE_SIZE);
+    const rows=shown.map(row=>{const last=[...row.transactions].sort((a,b)=>String(b.at||'').localeCompare(String(a.at||'')))[0];return `<tr><td><b>${esc(row.s.name)}</b><div class="subtext">${esc(row.className)} · ${esc(row.s.school||'')}</div></td><td>${esc(row.s.phone||'—')}<div class="subtext">PH: ${esc(row.s.parentPhone||'—')}</div></td><td><b>${money(row.due)}</b><span class="tuition-formula">${esc(tuitionFormulaText(row.info))}</span></td><td class="money"><b>${money(row.paid)}</b><span class="tuition-formula">${row.transactions.length} bút toán${last?' · gần nhất '+new Date(last.at).toLocaleDateString('vi-VN'):''}</span></td><td class="debt"><b>${money(row.debt)}</b>${row.overpaid?`<span class="tuition-formula money">Dư ${money(row.overpaid)}</span>`:''}</td><td>${esc(row.s.paymentNote||row.s.note||'')}</td><td>${canEditClass(row.cls)?`<button class="btn btn-green" onclick="openPaymentModal('${esc(row.classKey)}',${row.s.id})">💰 Ghi khoản thu</button>`:'<span class="readonly-chip">Chỉ xem</span>'}</td></tr>`}).join('')||'<tr class="empty-row"><td colspan="7">Không có công nợ.</td></tr>';
+    mainContent.innerHTML=`<div class="panel"><div class="debt-pro-head"><div><h2>💰 Công nợ và sổ thu học phí</h2><p>Một nguồn kế toán duy nhất: học phí phải đóng, tổng đã thu, công nợ chuyển tiếp và từng bút toán thu/điều chỉnh.</p></div><button class="btn btn-blue" onclick="openPaymentLedgerModal()">📒 Mở sổ giao dịch</button></div><div class="debt-pro-kpis"><div class="debt-pro-kpi"><b>${money(totalDue)}</b><span>Tổng phải đóng</span></div><div class="debt-pro-kpi"><b>${money(totalPaid)}</b><span>Tổng thu ròng</span></div><div class="debt-pro-kpi"><b>${money(totalDebt)}</b><span>Tổng còn nợ</span></div><div class="debt-pro-kpi"><b>${money(totalOverpaid)}</b><span>Tổng đóng dư</span></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Học sinh</th><th>Liên hệ</th><th>Phải đóng</th><th>Đã đóng</th><th>Còn nợ</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table></div>${debtPrinting?'':step7PaginationHtml(shown.length,items.length,'loadMoreDebtRows()','Xem thêm hồ sơ')}</div>`;
 };
 updateStatsImplementation=function(){
     const classes=getVisibleActiveClassEntries().map(([,cls])=>cls),rows=accountingRows().filter(row=>!isCompletedCourse(row.cls)),revenue=accountingPaidTotal(),debt=rows.reduce((sum,row)=>sum+row.debt,0),sessions=classes.reduce((sum,cls)=>sum+(Number(cls.sessions)||0),0);statsGrid.innerHTML=`<div class="stat-card"><div class="num">${classes.length}</div><div class="label">Tổng số lớp</div></div><div class="stat-card"><div class="num">${rows.length}</div><div class="label">Tổng học sinh</div></div><div class="stat-card"><div class="num">${sessions}</div><div class="label">Tổng buổi học</div></div><div class="stat-card"><div class="num money">${money(revenue)}</div><div class="label">Tổng thu ròng</div></div><div class="stat-card"><div class="num debt">${money(debt)}</div><div class="label">Còn nợ</div></div>`;
@@ -6969,7 +7088,7 @@ function step7MergeListenerChanges(kind,querySnapshot){
         if(change.type==='removed'){
             if(map.delete(id)){changed=true;step7PerformanceMetrics.removedDocuments++}versions.delete(id);return;
         }
-        const raw=doc.data()||{},payload=syncStripSystemFields(raw),version=Math.max(0,Number(raw.__version)||0),same=map.has(id)&&Number(versions.get(id)||0)===version&&syncSame(map.get(id),payload);
+        const raw=doc.data()||{},payload=syncStripSystemFields(raw),version=Math.max(0,Number(raw.__version)||0),same=map.has(id)&&Number(versions.get(id)||0)===version&&syncEqualPayload(map.get(id),payload);
         if(same){step7PerformanceMetrics.skippedDocuments++;return}
         map.set(id,payload);versions.set(id,version);changed=true;step7PerformanceMetrics.changedDocuments++;step7PerformanceMetrics.kindChanges[kind]=(step7PerformanceMetrics.kindChanges[kind]||0)+1;
     });
@@ -7029,19 +7148,10 @@ function step7PaginationHtml(shown,total,handler,label='Tải thêm'){
     if(total<=shown)return `<div class="performance-pagination"><span class="subtext">Đã hiển thị ${total}/${total}</span></div>`;
     return `<div class="performance-pagination"><span class="subtext">Đang hiển thị ${shown}/${total}</span><button class="btn btn-soft" onclick="${handler}">＋ ${label}</button></div>`;
 }
-function step7ApplyCompletedPagination(){
-    const section=document.querySelector('.completed-course-section'),grid=section?.querySelector('.class-grid.pro');if(!section||!grid)return;const query=q();if(query!==step7CompletedQuery){step7CompletedQuery=query;step7CompletedPage=1}
-    const cards=[...grid.children],total=cards.length,limit=step7CompletedPage*12;cards.slice(limit).forEach(card=>card.remove());section.querySelector('.performance-pagination')?.remove();section.insertAdjacentHTML('beforeend',step7PaginationHtml(Math.min(limit,total),total,'loadMoreCompletedClasses()','Xem thêm lớp đã hoàn thành'));
-}
-function loadMoreCompletedClasses(){step7CompletedPage++;renderDashboard()}
+function loadMoreCompletedClasses(){step7CompletedPage++;renderDashboard();uxPostRender()}
 const __step7OldRenderDashboard=renderDashboard;
-renderDashboard=function(){const started=step7Now();__step7OldRenderDashboard();step7ApplyCompletedPagination();step7PerformanceMetrics.dashboardMs=Math.max(0,step7Now()-started)};
-function step7ApplyAdminPagination(){
-    const sections=[...document.querySelectorAll('.admin-section')],section=sections.find(node=>node.querySelector('h2')?.textContent.includes('Danh sách lớp')),tbody=section?.querySelector('tbody');if(!section||!tbody)return;const rows=[...tbody.children],total=rows.length,limit=step7AdminClassPage*STEP7_PAGE_SIZE;rows.slice(limit).forEach(row=>row.remove());section.querySelector('.performance-pagination')?.remove();section.insertAdjacentHTML('beforeend',step7PaginationHtml(Math.min(limit,total),total,'loadMoreAdminClasses()','Xem thêm lớp'));
-}
+renderDashboard=function(){const started=step7Now();__step7OldRenderDashboard();step7PerformanceMetrics.dashboardMs=Math.max(0,step7Now()-started)};
 function loadMoreAdminClasses(){step7AdminClassPage++;renderAdminDashboard()}
-const __step7OldRenderAdminDashboard=renderAdminDashboard;
-renderAdminDashboard=async function(){await __step7OldRenderAdminDashboard();step7ApplyAdminPagination()};
 function step7LedgerRowsHtml(entries){
     return entries.map(entry=>{const delta=accountingEntryDelta(entry);return `<tr><td>${esc(entry.at?new Date(entry.at).toLocaleString('vi-VN'):'—')}</td><td><b>${esc(entry.studentName||'Học sinh')}</b></td><td>${esc(entry.className||'—')}</td><td><span class="ledger-source-chip">${esc(paymentMethodLabel(entry.method))}</span></td><td class="${delta<0?'ledger-adjustment':'ledger-receipt'}"><b>${delta<0?'−':'+'}${money(Math.abs(delta))}</b></td><td>${esc(entry.note||'')}</td><td>${esc(entry.actorName||entry.actorUid||'Hệ thống')}</td></tr>`}).join('')||'<tr class="empty-row"><td colspan="7">Chưa có giao dịch.</td></tr>';
 }
