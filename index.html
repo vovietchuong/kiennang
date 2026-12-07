@@ -934,9 +934,10 @@
         <input type="hidden" id="transferFromClassInput" /><input type="hidden" id="transferStudentIdInput" />
         <div class="transfer-note">Dữ liệu học sinh ở lớp mới được sao chép từ hồ sơ hiện tại. Bản ghi ở lớp cũ sẽ chuyển sang <b>Tạm nghỉ/chuyển lớp</b>, làm mờ và tắt điểm danh để không tính nhầm.</div>
         <div id="transferPreviewBox" class="transfer-preview"></div>
-        <label>Chọn lớp mới</label><select id="transferTargetClassInput"></select>
+        <label for="transferTargetClassInput">Chọn lớp mới</label><select id="transferTargetClassInput" onchange="updateTransferTuitionPreview()"></select>
+        <div id="transferTuitionPreview" class="payment-auto-note" aria-live="polite" hidden></div>
         <label>Ghi chú chuyển lớp</label><textarea id="transferNoteInput" placeholder="Ví dụ: chuyển sang lớp 9A ca tối từ ngày ..."></textarea>
-        <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('transferStudentModal')">Huỷ</button><button class="btn btn-blue" onclick="handleTransferStudent()">Chuyển lớp</button></div>
+        <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('transferStudentModal')">Huỷ</button><button class="btn btn-blue" data-tuition-save onclick="handleTransferStudent()">Chuyển lớp</button></div>
     </div></div>
 
     <div class="modal-overlay" id="crmStudentModal"><div class="modal">
@@ -1727,14 +1728,15 @@ function sortClassStudents(cls){if(cls&&Array.isArray(cls.students))cls.students
 function sortedStudentsOf(cls){return [...((cls&&cls.students)||[])].sort(compareStudentsABC)}
 function studentStatusChip(s){const st=s?.status||'active';return `<span class="student-status-chip ${esc(st)}">${esc(studentStatusLabel(s))}</span>`}
 function ensureAttendanceKeys(student,cls){student.attendance=student.attendance||{};for(let i=1;i<=Number(cls.sessions||0);i++){const k='B'+i;if(!Object.prototype.hasOwnProperty.call(student.attendance,k))student.attendance[k]=false;}return student.attendance}
-function cloneStudentForTransfer(s,fromClass,toClass,note){
+function cloneStudentForTransfer(s,fromClass,toClass,note,startSession=tuitionMarkedEndSession(toClass)+1){
     const now=new Date().toISOString(),copy=syncClone(s);
     copy.id=nextStudentId++;
     copy.accountingStudentId=accountingChainId(s);
     copy.studentChainId=s.studentChainId||copy.accountingStudentId;
     copy.firestoreId=makeId('student',toClass.id+'-'+copy.id+'-'+s.name);
     copy.status='active';copy.attendance=makeAttendanceForSessions(toClass.sessions);
-    copy.attendanceStartSession=ux88NextAttendanceStartSession(toClass);
+    copy.attendanceStartSession=startSession;
+    copy.transferTuitionStartSession=startSession;
     copy.classId=toClass.id;copy.classKey=toClass.id;copy.classCode=toClass.code;
     copy.teacherId=toClass.teacherId||getActiveUserId();
     copy.transferredFrom={classKey:fromClass.id||'',className:fromClass.name||'',classCode:fromClass.code||'',studentId:s.id,at:now,note:note||''};
@@ -1744,7 +1746,7 @@ function cloneStudentForTransfer(s,fromClass,toClass,note){
     copy.note=[copy.note||'','Chuyển từ '+(fromClass.name||'lớp cũ')+(note?': '+note:'')].filter(Boolean).join('\n');
     return copy;
 }
-function openTransferStudentModal(className,id){const cls=data.classes[className];if(!canEditClass(cls))return showToast('Thầy không có quyền chuyển học sinh lớp này','error');const s=(cls.students||[]).find(x=>String(x.id)===String(id));if(!s)return showToast('Không tìm thấy học sinh','error');transferFromClassInput.value=className;transferStudentIdInput.value=s.id;transferStudentSub.textContent=(s.name||'Học sinh')+' · từ '+classTitle(className)+' · '+classCode(className);transferPreviewBox.innerHTML=`<b>${esc(s.name||'')}</b><br>Trường: ${esc(s.school||'—')} · Lớp: ${esc(s.grade||'—')}<br>SĐT: ${esc(s.phone||'—')} · PH: ${esc(s.parentPhone||'—')}<br>Học phí: ${money(s.tuition||0)} · Đã đóng: ${money(s.paid||0)}`;const opts=getVisibleActiveClassEntries().filter(([k,c])=>k!==className&&canEditClass(c)).map(([k,c])=>`<option value="${esc(k)}">${esc(classOptionLabel(k))}</option>`).join('');transferTargetClassInput.innerHTML=opts||'<option value="">Không có lớp phù hợp</option>';transferNoteInput.value='';openModal('transferStudentModal')}
+function openTransferStudentModal(className,id){const cls=data.classes[className];if(!canEditClass(cls))return showToast('Thầy không có quyền chuyển học sinh lớp này','error');const s=(cls.students||[]).find(x=>String(x.id)===String(id));if(!s)return showToast('Không tìm thấy học sinh','error');transferFromClassInput.value=className;transferStudentIdInput.value=s.id;transferStudentSub.textContent=(s.name||'Học sinh')+' · từ '+classTitle(className)+' · '+classCode(className);transferPreviewBox.innerHTML=`<b>${esc(s.name||'')}</b><br>Trường: ${esc(s.school||'—')} · Lớp: ${esc(s.grade||'—')}<br>SĐT: ${esc(s.phone||'—')} · PH: ${esc(s.parentPhone||'—')}`;const opts=getVisibleActiveClassEntries().filter(([k,c])=>k!==className&&canEditClass(c)).map(([k,c])=>`<option value="${esc(k)}">${esc(classOptionLabel(k))}</option>`).join('');transferTargetClassInput.innerHTML=opts||'<option value="">Không có lớp phù hợp</option>';transferNoteInput.value='';openModal('transferStudentModal')}
 function handleTransferStudentBase(){const fromKey=transferFromClassInput.value,id=transferStudentIdInput.value,toKey=transferTargetClassInput.value,note=transferNoteInput.value.trim();const fromCls=data.classes[fromKey],toCls=data.classes[toKey];if(!fromCls||!toCls)return showToast('Chưa chọn đủ lớp chuyển','error');if(!canEditClass(fromCls)||!canEditClass(toCls))return showToast('Thầy không có quyền chuyển giữa hai lớp này','error');if(fromKey===toKey)return showToast('Lớp mới phải khác lớp cũ','warn');const s=(fromCls.students||[]).find(x=>String(x.id)===String(id));if(!s)return showToast('Không tìm thấy học sinh','error');const duplicate=(toCls.students||[]).find(x=>normalizeKey(x.name||'')===normalizeKey(s.name||'')&&((s.phone&&x.phone===s.phone)||(s.parentPhone&&x.parentPhone===s.parentPhone)));if(duplicate)return showToast('Lớp mới đã có học sinh trùng tên và số điện thoại/phụ huynh','warn');const newStudent=cloneStudentForTransfer(s,fromCls,toCls,note);toCls.students=toCls.students||[];toCls.students.push(newStudent);s.status='transferred';s.transferStatus='moved';s.transferredTo={classKey:toKey,className:toCls.name||toKey,classCode:toCls.code||'',studentId:newStudent.id,at:new Date().toISOString(),note};s.updatedAt=new Date().toISOString();s.note=[s.note||'',note?('Đã chuyển sang '+(toCls.name||toKey)+': '+note):('Đã chuyển sang '+(toCls.name||toKey))].filter(Boolean).join('\n');sortClassStudents(fromCls);sortClassStudents(toCls);fromCls.updatedAt=new Date().toISOString();toCls.updatedAt=new Date().toISOString();saveData();closeModal('transferStudentModal');logActivity('Chuyển học sinh',`${s.name||''} · ${fromCls.name||fromKey} → ${toCls.name||toKey}`,fromKey,s.id);showToast('Đã chuyển học sinh sang lớp mới và khóa điểm danh ở lớp cũ');render()}
 
 function openAddStudentModal(className,studentId=null){if(!canEditClass(data.classes[className]))return showToast('Vai trò hiện tại không được sửa học sinh lớp này','error');addingToClass=className;editingStudentId=studentId;const cls=data.classes[className];const s=studentId?cls.students.find(x=>x.id===studentId):null;studentModalTitle.textContent=s?'Sửa hồ sơ học sinh':'Thêm học sinh';studentIdInput.value=s?.id||'';studentNameInput.value=s?.name||'';studentGradeInput.value=s?.grade||'';studentPhoneInput.value=s?.phone||'';parentPhoneInput.value=s?.parentPhone||'';schoolInput.value=s?.school||'';tuitionInput.value=s?.tuition??cls.defaultFee??0;paidInput.value=s?.paid||0;statusInput.value=s?.status||'active';noteInput.value=s?.note||'';studentModalConfirm.onclick=handleSaveStudent;openModal('studentModal')}
@@ -5121,7 +5123,7 @@ renderDetailView=function(className){
             const checked=!!st.attendance[key];
             row+=`<td class="checkbox-cell">${isStudentAttendanceActive(st)?`<input type="checkbox" ${checked?'checked':''} ${canEditClass(cls)?'':'disabled'} onchange="toggleAttendance('${esc(className)}',${st.id},'${key}')">`:`<span class="attendance-locked">Tắt</span>`}</td>`;
         }
-        const dueHtml=(info.due>0||info.startSession||info.studentOverride)
+        const dueHtml=(info.due>0||info.startSession||info.studentOverride||info.archivedTransferSource)
             ?`<b>${money(info.due)}</b><span class="tuition-formula">${esc(tuitionFormulaText(info))}</span>`
             :`<span class="tuition-not-started">Chưa phát sinh</span><span class="tuition-formula">Tính từ buổi đầu có mặt</span>`;
         const rowActions=canEditClass(cls)?(info.archivedTransferSource||tuitionIsCourseDebtForwarded(st)
@@ -5316,29 +5318,14 @@ normalizeImplementation=function(){
     data.schedulerSettings={...(data.schedulerSettings||{}),version:'11.2',automaticTuitionByAttendance:true};
 };
 
-/* ---------- TRANSFER TUITION CARRY-FORWARD v11.4 ----------
-   Khi chuyển lớp: chốt học phí từ lần có mặt đầu đến lần có mặt cuối ở lớp cũ,
-   mang toàn bộ số đó sang lớp mới và chỉ theo dõi công nợ tại bản ghi mới. */
+/* Khi chuyển lớp, chốt các buổi có mặt ở lớp cũ và ghi mốc bắt đầu tính ở lớp mới. */
+const TRANSFER_TUITION_VERSION='19.2';
 function tuitionIsArchivedTransferSource(st){
     return !!(st&&(st.accountingArchived===true||((st.status==='transferred'||st.transferStatus==='moved')&&st.transferredTo)));
 }
 function tuitionMarkedEndSession(cls){
-    let end=0;
-    try{
-        if(typeof ux88MarkedAttendanceKeys==='function'){
-            (ux88MarkedAttendanceKeys(cls)||[]).forEach(info=>{
-                end=Math.max(end,Number(info.index||String(info.key||'').replace('B',''))||0);
-            });
-        }
-    }catch(e){}
-    if(!end){
-        for(const st of (cls?.students||[])){
-            for(let i=1;i<=Number(cls?.sessions||0);i++){
-                if(st?.attendance?.['B'+i]===true)end=Math.max(end,i);
-            }
-        }
-    }
-    return Math.min(Math.max(0,end),Math.max(0,Number(cls?.sessions)||0));
+    // Học sinh đã rời lớp vẫn có thể là người duy nhất đã điểm danh buổi gần nhất.
+    return (cls?.students||[]).reduce((last,st)=>Math.max(last,tuitionLastPresentSession(st,cls)),0);
 }
 function tuitionLastPresentSession(st,cls){
     const sessions=Math.max(0,Number(cls?.sessions)||0);
@@ -5349,23 +5336,42 @@ function tuitionBuildTransferSnapshot(st,cls,migrated=false){
     let currentClassSize=tuitionClassSize(cls);
     if(!isStudentAttendanceActive(st))currentClassSize=Math.max(currentClassSize+1,Number(st?.tuitionCalculation?.currentClassSize)||Number(st?.tuitionCalculation?.classSize)||0);
     const info=tuitionInfoForActiveStudent(st,cls,currentClassSize);
-    const sessions=info.sessions,startSession=info.startSession;
-    // Hồ sơ cũ thiếu snapshot chỉ có dữ kiện lịch sử ở điểm danh của chính học sinh.
-    const endSession=migrated?tuitionLastPresentSession(st,cls):tuitionMarkedEndSession(cls);
-    const localBillableSessions=startSession&&endSession>=startSession?endSession-startSession+1:0;
+    let startSession=info.startSession,endSession=tuitionLastPresentSession(st,cls);
+    let localBillableSessions=Math.max(0,startSession&&endSession-startSession+1);
+    const attendedSessions=[];
+    // Giữ cách khôi phục của hồ sơ chuyển lớp cũ bị thiếu thông tin chốt học phí.
+    if(!migrated){
+        for(let index=Math.max(1,startSession);index<=endSession;index++){
+            if(st?.attendance?.['B'+index]===true)attendedSessions.push(index);
+        }
+        localBillableSessions=attendedSessions.length;
+        startSession=attendedSessions[0]||0;
+        endSession=attendedSessions[attendedSessions.length-1]||0;
+    }
     const localDue=info.studentFeeMode==='fixed'
         ?(info.billableSessions?Math.round(info.localDue*localBillableSessions/info.billableSessions):0)
         :localBillableSessions*info.rate;
     const priorCarryDue=info.carryDue;
     return {
-        version:'transfer-tuition-v11.4',calculationVersion:STUDENT_TUITION_VERSION,migrated:!!migrated,
+        version:'transfer-tuition-v11.4',calculationVersion:migrated?STUDENT_TUITION_VERSION:TRANSFER_TUITION_VERSION,migrated:!!migrated,
         classId:cls?.id||'',className:cls?.name||'',classCode:cls?.code||'',
         classSize:info.classSize,currentClassSize:info.currentClassSize,rate:info.rate,
         pricingLocked:info.pricingLocked,manualOverride:info.manualOverride,
         studentFeeMode:info.studentFeeMode||'auto',studentOverride:!!info.studentOverride,
-        sessions,startSession,endSession,localBillableSessions,localDue,priorCarryDue,
+        sessions:info.sessions,startSession,endSession,localBillableSessions,localDue,priorCarryDue,
+        ...(migrated?{}:{attendedSessions}),
         totalDue:priorCarryDue+localDue,paidAtTransfer:Math.max(0,Number(st?.paid)||0),
         transferredAt:st?.transferredTo?.at||st?.updatedAt||''
+    };
+}
+function tuitionTransferHistoryEntry(st,cls,snapshot){
+    return {
+        id:String(cls.id||st.classId||'')+':'+String(st.id||''),
+        fromClassId:cls.id||'',fromClassName:cls.name||'',fromClassCode:cls.code||'',fromStudentId:st.id,
+        localDue:Number(snapshot.localDue)||0,priorCarryDue:Number(snapshot.priorCarryDue)||0,
+        totalDue:Number(snapshot.totalDue)||0,startSession:Number(snapshot.startSession)||0,endSession:Number(snapshot.endSession)||0,
+        ...(Array.isArray(snapshot.attendedSessions)?{attendedSessions:[...snapshot.attendedSessions]}:{}),
+        transferredAt:st.transferredTo?.at||snapshot.transferredAt||''
     };
 }
 function tuitionClassByRef(ref){
@@ -5410,16 +5416,9 @@ function tuitionHydrateTransferLinks(){
             const target=tuitionTransferTarget(item.st);
             if(!target.st||!snap)continue;
             target.st.transferCarryDue=Math.max(0,Number(snap.totalDue)||0);
-            const historyId=String(item.cls.id||item.st.classId||'')+':'+String(item.st.id||'');
             const history=Array.isArray(target.st.transferTuitionHistory)?target.st.transferTuitionHistory:[];
-            const entry={
-                id:historyId,fromClassId:item.cls.id||'',fromClassName:item.cls.name||'',
-                fromClassCode:item.cls.code||'',fromStudentId:item.st.id,
-                localDue:Number(snap.localDue)||0,priorCarryDue:Number(snap.priorCarryDue)||0,
-                totalDue:Number(snap.totalDue)||0,startSession:Number(snap.startSession)||0,endSession:Number(snap.endSession)||0,
-                transferredAt:item.st.transferredTo?.at||snap.transferredAt||''
-            };
-            target.st.transferTuitionHistory=[...history.filter(x=>String(x.id)!==historyId),entry];
+            const entry=tuitionTransferHistoryEntry(item.st,item.cls,snap);
+            target.st.transferTuitionHistory=[...history.filter(x=>String(x.id)!==entry.id),entry];
             if(tuitionIsArchivedTransferSource(target.st)&&target.st.transferTuitionSnapshot?.migrated){
                 const targetSnap=target.st.transferTuitionSnapshot;
                 targetSnap.priorCarryDue=target.st.transferCarryDue;
@@ -5433,12 +5432,17 @@ function tuitionIsCourseDebtForwarded(st){
     return !!(st&&(st.courseDebtForwarded===true||st.courseDebtForwardedTo));
 }
 
+function tuitionStartSession(st,cls){
+    const transferStart=Number(st?.transferTuitionStartSession);
+    if(Number.isSafeInteger(transferStart)&&transferStart>0)return transferStart;
+    return Number(cls?.sessions)>0&&tuitionIsContinuingStudent(st,cls)?1:tuitionFirstPresentSession(st,cls);
+}
 function tuitionInfoForActiveStudent(st,cls,currentClassSize=tuitionClassSize(cls)){
     const sessions=Math.max(0,Number(cls?.sessions)||0);
     const pricing=tuitionEffectivePricing(cls,currentClassSize);
     const classSize=pricing.classSize,rate=pricing.rate;
-    const continuing=tuitionIsContinuingStudent(st,cls);
-    const startSession=continuing&&sessions?1:tuitionFirstPresentSession(st,cls);
+    const startSession=tuitionStartSession(st,cls);
+    const startsAtTransfer=startSession>0&&startSession===Number(st?.transferTuitionStartSession);
     const billableSessions=startSession?Math.max(0,sessions-startSession+1):0;
     const localDue=billableSessions*rate;
     const transferCarryDue=Math.max(0,Number(st?.transferCarryDue)||0);
@@ -5447,7 +5451,8 @@ function tuitionInfoForActiveStudent(st,cls,currentClassSize=tuitionClassSize(cl
     return studentTuitionApplyOverride({
         classSize,currentClassSize,rate,pricingLocked:pricing.locked,manualOverride:!!pricing.manualOverride,sessions,startSession,billableSessions,localDue,carryDue,transferCarryDue,courseDebtCarryDue,
         due:carryDue+localDue,
-        reason:carryDue?(startSession?'carry-cumulative':'carry-only'):(continuing?'continuing':(startSession?'first-present':'not-started')),
+        startsAtTransfer,
+        reason:startsAtTransfer?'transfer-enrollment':(carryDue?(startSession?'carry-cumulative':'carry-only'):(tuitionIsContinuingStudent(st,cls)?'continuing':(startSession?'first-present':'not-started'))),
         archivedTransferSource:false,
         courseDebtForwardedSource:tuitionIsCourseDebtForwarded(st)
     },st,cls);
@@ -5466,12 +5471,24 @@ tuitionInfo=function(st,cls){
             carryDue:Number(snap.priorCarryDue)||0,
             due:Number(snap.totalDue)||0,
             reason:'transferred-source',manualOverride:!!snap.manualOverride,studentFeeMode:snap.studentFeeMode||'auto',
+            attendedSessions:snap.attendedSessions,
             archivedTransferSource:true
         };
     }
     return tuitionInfoForActiveStudent(st,cls);
 };
+function tuitionRemainingSessionsText(info){
+    if(!info.billableSessions)return '0 buổi còn lại';
+    const range=info.startSession===info.sessions?'B'+info.startSession:'B'+info.startSession+'–B'+info.sessions;
+    return info.billableSessions+' buổi còn lại ('+range+')';
+}
 tuitionFormulaText=function(info){
+    if(info?.startsAtTransfer){
+        const remaining=tuitionRemainingSessionsText(info);
+        const local=info.studentFeeMode==='fixed'?remaining+' · học phí riêng '+money(info.localDue):remaining+' × '+money(info.rate);
+        const carry=info.carryDue?' + khoản chuyển '+money(info.carryDue):'';
+        return local+carry+' = '+money(info.due);
+    }
     if(info?.studentOverride){
         const local=info.studentFeeMode==='fixed'?'Học phí riêng lớp này '+money(info.localDue):info.billableSessions+' buổi × '+money(info.rate);
         const carry=info.carryDue?' + khoản chuyển '+money(info.carryDue):'';
@@ -5479,7 +5496,11 @@ tuitionFormulaText=function(info){
         return local+carry+adjustment+' = '+money(info.due);
     }
     if(info?.archivedTransferSource){
-        const local=info.studentFeeMode==='fixed'?`Phân bổ học phí riêng ${money(info.localDue)} cho ${info.billableSessions} buổi`:(info.billableSessions?`${info.billableSessions} buổi × ${money(info.rate)} · từ B${info.startSession} đến B${info.endSession}`:'Chưa phát sinh buổi ở lớp này');
+        let local='Chưa phát sinh buổi ở lớp này';
+        if(info.billableSessions){
+            const sessions=info.billableSessions+(Array.isArray(info.attendedSessions)?' buổi có mặt':' buổi từ B'+info.startSession+' đến B'+info.endSession);
+            local=info.studentFeeMode==='fixed'?'Phân bổ học phí riêng '+money(info.localDue)+' cho '+sessions:sessions+' × '+money(info.rate);
+        }
         return (info.carryDue?`Các lớp trước ${money(info.carryDue)} + `:'')+local+' · Đã chuyển, theo dõi công nợ ở lớp mới';
     }
     if((Number(info?.carryDue)||0)>0){
@@ -5627,14 +5648,34 @@ openTransferStudentModal=function(className,id){
     __tuitionTransferOldOpenModal(className,id);
     const cls=data.classes?.[className];
     const st=(cls?.students||[]).find(x=>String(x.id)===String(id));
-    if(!cls||!st||tuitionIsArchivedTransferSource(st))return;
-    const snap=tuitionBuildTransferSnapshot(st,cls,false);
-    const paid=Math.max(0,Number(st.paid)||0);
-    transferPreviewBox.insertAdjacentHTML('beforeend',`<div class="payment-auto-note" style="margin:10px 0 0">Phần lớp cũ chốt đến B${snap.endSession||'—'} gồm <b>${snap.localBillableSessions} buổi = ${money(snap.localDue)}</b>. Khoản chuyển từ trước ${money(snap.priorCarryDue)}. Tổng nghĩa vụ mang sang <b>${money(snap.totalDue)}</b>, đã thu <b>${money(paid)}</b>, còn nợ <b>${money(Math.max(0,snap.totalDue-paid))}</b>, đóng dư <b>${money(Math.max(0,paid-snap.totalDue))}</b>. Học phí lớp mới tính từ buổi đầu có mặt.</div>`);
-    const submit=document.querySelector('#transferStudentModal .modal-actions .btn-blue');if(submit)submit.setAttribute('data-tuition-save','');
+    if(!canEditClass(cls)||!st||tuitionIsArchivedTransferSource(st))return;
+    updateTransferTuitionPreview();
     studentTuitionLockForm('transferStudentModal',!!studentTuitionPendingSave);
-
 };
+function tuitionTransferPlan(st,fromClass,toClass){
+    const snapshot=tuitionBuildTransferSnapshot(st,fromClass);
+    const startSession=tuitionMarkedEndSession(toClass)+1;
+    const incoming={transferTuitionStartSession:startSession,transferCarryDue:snapshot.totalDue};
+    const destination=tuitionInfoForActiveStudent(incoming,{...toClass},tuitionClassSize(toClass)+1);
+    return {snapshot,destination};
+}
+function updateTransferTuitionPreview(){
+    const preview=document.getElementById('transferTuitionPreview');
+    const fromClass=data.classes?.[transferFromClassInput.value];
+    const toClass=data.classes?.[transferTargetClassInput.value];
+    const st=(fromClass?.students||[]).find(x=>String(x.id)===transferStudentIdInput.value);
+    preview.hidden=!(st&&canEditClass(fromClass)&&canEditClass(toClass));
+    if(preview.hidden)return;
+    const {snapshot,destination}=tuitionTransferPlan(st,{...fromClass},toClass);
+    const paid=Math.max(0,Number(st.paid)||0);
+    const sessionList=snapshot.attendedSessions.map(index=>'B'+index).join(', ');
+    const oldClassText=snapshot.localBillableSessions+' buổi có mặt'+(sessionList?' ('+sessionList+')':'');
+    const carry=snapshot.priorCarryDue?`<div>Khoản chuyển từ trước <b>${money(snapshot.priorCarryDue)}</b></div>`:'';
+    const balance=paid>destination.due?'Đóng dư '+money(paid-destination.due):'Còn nợ '+money(destination.due-paid);
+    preview.innerHTML=`<div>Lớp cũ <b>${oldClassText} · ${money(snapshot.localDue)}</b></div>
+        <div>Lớp mới <b>${tuitionRemainingSessionsText(destination)} · ${money(destination.localDue)}</b></div>
+        ${carry}<div>Phải đóng <b>${money(destination.due)}</b> · Đã đóng <b>${money(paid)}</b> · <b>${balance}</b></div>`;
+}
 handleTransferStudentImplementation=async function(){
     const transferKey='transfer:'+transferFromClassInput.value+':'+transferStudentIdInput.value;
     return studentTuitionCommit(transferKey,'transferStudentModal',()=>{
@@ -5650,26 +5691,28 @@ handleTransferStudentImplementation=async function(){
         const duplicate=(toCls.students||[]).find(x=>normalizeKey(x.name||'')===normalizeKey(st.name||'')&&((st.phone&&x.phone===st.phone)||(st.parentPhone&&x.parentPhone===st.parentPhone)));
         if(duplicate)throw new Error('Lớp mới đã có học sinh trùng tên và số điện thoại/phụ huynh');
         accountingEnsureLedger(st,fromCls);
-        const snapshot=tuitionBuildTransferSnapshot(st,fromCls,false);
-        const newStudent=cloneStudentForTransfer(st,fromCls,toCls,note);
+        const {snapshot,destination}=tuitionTransferPlan(st,fromCls,toCls);
+        const newStudent=cloneStudentForTransfer(st,fromCls,toCls,note,destination.startSession);
         newStudent.transferCarryDue=snapshot.totalDue;
         // Snapshot chuyển lớp đã gồm cả nợ các đợt trước, không cộng lặp lại ở lớp mới.
         newStudent.courseDebtCarryDue=0;
-        newStudent.transferTuitionHistory=[
-            ...(Array.isArray(st.transferTuitionHistory)?st.transferTuitionHistory:[]),
-            {id:String(fromCls.id||fromKey)+':'+String(st.id),fromClassId:fromCls.id||fromKey,fromClassName:fromCls.name||fromKey,fromClassCode:fromCls.code||'',fromStudentId:st.id,localDue:snapshot.localDue,priorCarryDue:snapshot.priorCarryDue,totalDue:snapshot.totalDue,startSession:snapshot.startSession,endSession:snapshot.endSession,transferredAt:new Date().toISOString()}
-        ];
         delete newStudent.transferTuitionSnapshot;delete newStudent.transferredTo;delete newStudent.accountingArchived;delete newStudent.transferStatus;
         toCls.students=toCls.students||[];toCls.students.push(newStudent);
         st.status='transferred';st.transferStatus='moved';st.accountingArchived=true;
         st.transferredTo={classKey:toKey,className:toCls.name||toKey,classCode:toCls.code||'',studentId:newStudent.id,at:new Date().toISOString(),note};
         st.transferTuitionSnapshot={...snapshot,targetClassId:toCls.id||toKey,targetClassName:toCls.name||toKey,targetStudentId:newStudent.id,transferredAt:st.transferredTo.at};
+        newStudent.transferTuitionHistory=[
+            ...(Array.isArray(st.transferTuitionHistory)?st.transferTuitionHistory:[]),
+            tuitionTransferHistoryEntry(st,fromCls,st.transferTuitionSnapshot)
+        ];
         st.updatedAt=new Date().toISOString();
         st.note=[st.note||'',note?('Đã chuyển sang '+(toCls.name||toKey)+': '+note):('Đã chuyển sang '+(toCls.name||toKey))].filter(Boolean).join('\n');
         sortClassStudents(fromCls);sortClassStudents(toCls);
         tuitionApplyClass(fromCls);tuitionApplyClass(toCls);
         fromCls.updatedAt=new Date().toISOString();toCls.updatedAt=new Date().toISOString();
-        return {permissionClassKeys:[fromKey,toKey],action:'Chuyển học sinh',detail:st.name+' · '+fromCls.name+' → '+toCls.name+' · nghĩa vụ '+money(snapshot.totalDue)+' · đã thu '+money(newStudent.paid),classKey:fromKey,studentId:st.id,success:'Đã chuyển học sinh và đối chiếu học phí ở lớp mới'};
+        return {permissionClassKeys:[fromKey,toKey],action:'Chuyển học sinh',
+            detail:st.name+' · '+fromCls.name+' → '+toCls.name+' · '+snapshot.localBillableSessions+' buổi có mặt + '+destination.billableSessions+' buổi còn lại · phải đóng '+money(newStudent.tuition)+' · đã thu '+money(newStudent.paid),
+            classKey:fromKey,studentId:st.id,success:'Đã chuyển học sinh và đối chiếu học phí ở lớp mới'};
     });
 };
 
@@ -5939,7 +5982,7 @@ const PARTITION_COLLECTIONS={
 };
 const PARTITION_KINDS=Object.keys(PARTITION_COLLECTIONS);
 const PARTITION_PAYMENT_FIELDS=[
-    'tuition','paid','paymentNote','tuitionCalculation','transferCarryDue','courseDebtCarryDue',
+    'tuition','paid','paymentNote','tuitionCalculation','transferCarryDue','courseDebtCarryDue','transferTuitionStartSession',
     'transferTuitionHistory','courseDebtCarryHistory','courseDebtForwarded','courseDebtForwardedTo',
     'accountingArchived','transferTuitionSnapshot','transferStatus','transferredTo',
     'paymentLedger','paymentLedgerVersion','paymentLedgerTotal','paymentLedgerUpdatedAt',
@@ -7224,10 +7267,14 @@ function incomeEnrichEntries(entries=[]){
 }
 function incomeStudyMonthWeights(entry){
     const cls=entry?.incomeClassRef,st=entry?.incomeStudentRef,sessions=Math.max(0,Number(cls?.sessions)||0),calc=st?.tuitionCalculation||{};
-    let start=Math.max(1,Number(calc.startSession||st?.attendanceStartSession||st?.joinSession||st?.startSession||1)||1),end=Math.min(sessions,Number(calc.endSession||sessions)||sessions);
+    const start=Math.max(1,Number(calc.startSession||st?.attendanceStartSession||st?.joinSession||st?.startSession||1)||1),end=Math.min(sessions,Number(calc.endSession||sessions)||sessions);
     if(!sessions||end<start)return [];
+    const attendedSessions=st?.transferTuitionSnapshot?.attendedSessions;
+    const sessionNumbers=Array.isArray(attendedSessions)
+        ?attendedSessions
+        :Array.from({length:end-start+1},(_,offset)=>start+offset);
     const counts=new Map();
-    for(let index=start;index<=end;index++){
+    for(const index of sessionNumbers){
         const key='B'+index,meta=cls?.attendanceSessions?.[key]||{},month=incomeMonthKey(meta.date||cls?.sessionDates?.[index-1]||meta.markedAt||'');
         if(month)counts.set(month,(counts.get(month)||0)+1);
     }
@@ -7360,7 +7407,7 @@ function tuitionHasOverride(cls){
 function classTuitionAutomaticRate(cls){return tuitionRateForSize(tuitionClassSize(cls))}
 function classTuitionBillableSessions(st,cls){
     const sessions=Math.max(0,Number(cls?.sessions)||0);
-    const start=tuitionIsContinuingStudent(st,cls)&&sessions?1:tuitionFirstPresentSession(st,cls);
+    const start=tuitionStartSession(st,cls);
     return start?Math.max(0,sessions-start+1):0;
 }
 function classTuitionProjectedDue(cls,rate){
@@ -7504,7 +7551,7 @@ function ensureStudentTuitionModal(){
         <div id="studentTuitionCarryBox"><label for="studentTuitionCarryAdjustment">Điều chỉnh khoản chuyển từ lớp/đợt trước (đồng)</label><input id="studentTuitionCarryAdjustment" type="number" step="1000" value="0" oninput="updateStudentTuitionPreview()" /><p class="subtext">Nhập số âm để giảm, số dương để tăng. Nhập 0 để giữ khoản chuyển theo liên kết.</p></div>
         <label for="studentTuitionReason">Lý do thay đổi</label><textarea id="studentTuitionReason" rows="2" placeholder="Ví dụ miễn giảm học phí hoặc đối chiếu lại khoản chuyển lớp"></textarea>
         <div class="payment-auto-note" id="studentTuitionPreview" aria-live="polite"></div>
-        <p class="subtext">Mức riêng áp dụng cho lớp/đợt đang mở. Khi chuyển lớp, mức trọn đợt được phân bổ theo số buổi tính phí đã qua. Số tiền đã thu được đối chiếu riêng trong sổ giao dịch.</p>
+        <p class="subtext">Mức riêng áp dụng cho lớp hoặc đợt đang mở. Khi chuyển lớp, học phí trọn đợt ở lớp cũ được phân bổ theo số buổi học sinh có mặt. Số tiền đã thu được đối chiếu trong sổ giao dịch.</p>
         <details><summary>Lịch sử chỉnh học phí</summary><div id="studentTuitionHistory"></div></details>
         <div class="modal-actions"><button class="btn btn-gray" type="button" onclick="closeModal('studentTuitionModal')">Đóng</button><button class="btn btn-blue" data-tuition-save type="button" onclick="saveStudentTuitionOverride()">Lưu thay đổi</button></div>
     </div></div>`);
