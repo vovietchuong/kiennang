@@ -779,7 +779,7 @@
         .student-tuition-modal label{display:block;margin-top:12px}
         .student-tuition-modal [hidden]{display:none!important}
         .student-tuition-modal details{margin-top:14px}
-        #studentProfileTuitionAction,#paymentStudentTuitionAction{margin-top:8px}
+        #paymentStudentTuitionAction{margin-top:8px}
 
         /* Bảng lớp v19.4: cuộn trong khung, giữ tên và hàng tiêu đề. */
         .class-roster-view {
@@ -891,6 +891,47 @@
         .class-roster-table .tuition-due-cell {min-width: 9rem; max-width: 12rem}
         .class-roster-table .tuition-formula {white-space: normal}
         .class-roster-view .class-roster-table .roster-actions-cell .btn {padding: 7px 10px; margin: 1px}
+        /* Các thao tác của từng học sinh nằm trong cửa sổ hồ sơ. */
+        .class-roster-view .class-roster-table .roster-actions-heading {
+            width: 6rem;
+            min-width: 6rem;
+            text-align: center;
+        }
+        .class-roster-view .class-roster-table .roster-edit-btn {
+            min-height: 32px;
+            padding: 6px 10px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+        .student-editor-dialog {max-height: calc(100dvh - 36px)}
+        #studentModalSub {overflow-wrap: anywhere; margin-bottom: 12px}
+        .student-editor-tools {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 7px;
+            padding: 9px;
+            margin-bottom: 16px;
+            border: 1px solid var(--ux-line);
+            border-radius: 12px;
+            background: var(--ux-card);
+        }
+        .student-editor-tools .btn {min-height: 36px; padding: 7px 11px; font-size: 13px}
+        .student-editor-fields {min-width: 0; margin: 0; padding: 0; border: 0}
+        .student-editor-fields:disabled :is(input, select, textarea) {cursor: default}
+        #studentModal .student-editor-footer {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            flex-direction: row;
+            gap: 8px;
+        }
+        .student-editor-footer .btn {width: auto}
+        .student-editor-footer-main {display: flex; flex: 1; flex-wrap: wrap; justify-content: flex-end; gap: 8px}
+        #studentModal [hidden] {display: none !important}
+        #paymentModal.student-editor-tool-modal #paymentStudentTuitionAction {display: none}
+
         .class-roster-view .class-roster-table .roster-empty-cell {max-width: none; text-align: left}
         body.dark-mode .class-roster-view {--roster-heading-bg: #0b1220}
         body.dark-mode .class-roster-table .roster-contact-cell,
@@ -1043,8 +1084,14 @@
         <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('newCourseModal')">Huỷ</button><button class="btn btn-blue" onclick="handleCreateNewCourse()">Tạo đợt mới</button></div>
     </div></div>
 
-    <div class="modal-overlay" id="studentModal"><div class="modal">
-        <h2 id="studentModalTitle">Thêm học sinh</h2><p class="sub">Hồ sơ học sinh đã được mở rộng cho quản lý trung tâm.</p>
+    <div class="modal-overlay" id="studentModal"><div class="modal student-editor-dialog" role="dialog" aria-modal="true" aria-labelledby="studentModalTitle" aria-describedby="studentModalSub">
+        <h2 id="studentModalTitle" tabindex="-1">Thêm học sinh</h2><p class="sub" id="studentModalSub"></p>
+        <div class="student-editor-tools" id="studentEditorTools" role="group" aria-label="Thao tác học sinh" hidden>
+            <button class="btn btn-soft" type="button" id="studentEditorTuition" data-student-editor-tool="studentTuitionModal" onclick="openStudentEditorTool(this)">Học phí riêng</button>
+            <button class="btn btn-soft" type="button" id="studentEditorPayment" data-student-editor-tool="paymentModal" onclick="openStudentEditorTool(this)">Thanh toán</button>
+            <button class="btn btn-soft" type="button" data-student-editor-tool="crmStudentModal" onclick="openStudentEditorTool(this)">Hồ sơ CRM</button>
+        </div>
+        <fieldset class="student-editor-fields" id="studentEditorFields" aria-label="Thông tin học sinh">
         <input type="hidden" id="studentIdInput" />
         <div class="row"><div><label>Họ và tên</label><input id="studentNameInput" placeholder="Nguyễn Văn A" /></div><div><label>Lớp đang học</label><input id="studentGradeInput" placeholder="Ví dụ: 8, 9, 12" /></div></div>
         <div class="row"><div><label>SĐT học sinh</label><input id="studentPhoneInput" /></div><div><label>SĐT phụ huynh</label><input id="parentPhoneInput" /></div></div>
@@ -1053,7 +1100,14 @@
         <div class="row"><div><label>Học phí / đợt</label><input type="number" id="tuitionInput" min="0" step="10000" /></div><div><label>Đã đóng</label><input type="number" id="paidInput" min="0" step="10000" /></div></div>
         <label>Trạng thái</label><select id="statusInput"><option value="active">Đang học</option><option value="paused">Tạm nghỉ</option><option value="transferred">Tạm nghỉ/chuyển lớp</option><option value="left">Đã nghỉ</option></select>
         <label>Ghi chú</label><textarea id="noteInput" placeholder="Ví dụ: mất gốc đại số, phụ huynh muốn báo nghỉ qua Zalo..."></textarea>
-        <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('studentModal')">Huỷ</button><button class="btn btn-blue" id="studentModalConfirm">Lưu học sinh</button></div>
+        </fieldset>
+        <div class="modal-actions student-editor-footer">
+            <button class="btn btn-danger" type="button" id="studentEditorDelete" data-student-editor-tool="confirmModal" onclick="openStudentEditorTool(this)" hidden>Xóa học sinh</button>
+            <div class="student-editor-footer-main">
+                <button class="btn btn-gray" type="button" id="studentEditorClose" onclick="closeModal('studentModal')">Huỷ</button>
+                <button class="btn btn-blue" type="button" id="studentModalConfirm">Lưu học sinh</button>
+            </div>
+        </div>
     </div></div>
 
 
@@ -1069,8 +1123,8 @@
         <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('transferStudentModal')">Huỷ</button><button class="btn btn-blue" data-tuition-save onclick="handleTransferStudent()">Chuyển lớp</button></div>
     </div></div>
 
-    <div class="modal-overlay" id="crmStudentModal"><div class="modal">
-        <h2>🎯 Hồ sơ CRM học sinh</h2><p class="sub" id="crmStudentSub">Theo dõi mục tiêu, nhận xét học tập, bài tập và liên hệ phụ huynh.</p>
+    <div class="modal-overlay" id="crmStudentModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="studentCRMDialogTitle" aria-describedby="crmStudentSub">
+        <h2 id="studentCRMDialogTitle">🎯 Hồ sơ CRM học sinh</h2><p class="sub" id="crmStudentSub">Theo dõi mục tiêu, nhận xét học tập, bài tập và liên hệ phụ huynh.</p>
         <input type="hidden" id="crmClassKeyInput" /><input type="hidden" id="crmStudentIdInput" />
         <div id="crmStudentBody"></div>
         <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('crmStudentModal')">Đóng</button><button class="btn btn-blue" onclick="saveStudentCRMProfile()">Lưu hồ sơ CRM</button></div>
@@ -1092,8 +1146,8 @@
         <div id="studentImportResult"></div>
     </div></div>
 
-    <div class="modal-overlay" id="paymentModal"><div class="modal">
-        <h2>Ghi nhận học phí</h2><p class="sub" id="paymentSub"></p>
+    <div class="modal-overlay" id="paymentModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="paymentDialogTitle" aria-describedby="paymentSub">
+        <h2 id="paymentDialogTitle">Ghi nhận học phí</h2><p class="sub" id="paymentSub"></p>
         <div class="row"><div><label>Học phí / đợt</label><input type="number" id="payTuitionInput" min="0" step="10000" /></div><div><label>Tổng đã đóng sau cập nhật</label><input type="number" id="payPaidInput" min="0" step="10000" oninput="step5UpdatePaymentPreview()" /></div></div>
         <div class="row"><div><label>Cách ghi sổ</label><select id="paymentEntryMode" onchange="step5UpdatePaymentPreview()"><option value="add">Thu thêm khoản mới</option><option value="set">Điều chỉnh tổng đã đóng</option></select></div><div><label>Số tiền thu thêm</label><input type="number" id="paymentAmountInput" min="0" step="10000" inputmode="numeric" oninput="step5UpdatePaymentPreview()" placeholder="Ví dụ: 500000" /></div></div>
         <div class="row"><div><label>Hình thức</label><select id="paymentMethodInput"><option value="cash">Tiền mặt</option><option value="bank">Chuyển khoản</option><option value="other">Khác</option></select></div><div><label>Ngày thu/điều chỉnh</label><input type="date" id="paymentDateInput" /></div></div>
@@ -1148,7 +1202,7 @@
         <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('firestoreModal')">Đóng</button><button class="btn btn-green" onclick="pushOnlineToFirestore()">Lưu ngay lên Firestore</button><button class="btn btn-blue" onclick="saveFirestoreSettings()">Lưu cấu hình online</button></div>
     </div></div>
     <div class="modal-overlay" id="editDateModal"><div class="modal"><h2>Sửa ngày buổi học</h2><p class="sub" id="editDateSessionLabel"></p><label>Ngày</label><input id="editDateInput" placeholder="Ví dụ: 24/06/2026" /><div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('editDateModal')">Huỷ</button><button class="btn btn-blue" id="editDateConfirm">Lưu</button></div></div></div>
-    <div class="modal-overlay" id="confirmModal"><div class="modal"><h2>Xác nhận xoá</h2><p class="sub" id="confirmModalMsg"></p><div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('confirmModal')">Huỷ</button><button class="btn btn-danger" id="confirmModalConfirm">Xoá</button></div></div></div>
+    <div class="modal-overlay" id="confirmModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmDialogTitle" aria-describedby="confirmModalMsg"><h2 id="confirmDialogTitle">Xác nhận xoá</h2><p class="sub" id="confirmModalMsg"></p><div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('confirmModal')">Huỷ</button><button class="btn btn-danger" id="confirmModalConfirm">Xoá</button></div></div></div>
 </div>
 <div class="toast-container" id="toastContainer"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
@@ -1539,7 +1593,21 @@ async function pushOnlineToFirestore(){try{if(!firestoreReady){await initFiresto
 function openFirestoreModal(){if(!isSuperAdmin())return showToast('Chức năng cấu hình hệ thống chỉ dành cho Super Admin','warn');const st=getFirestoreSettings();firestoreStatusInput.value=firestoreReady?'Đang kết nối Firestore online':'Chưa kết nối Firestore online';firestoreCenterInput.value=st.centerId||'kien-nang';firebaseConfigInput.value=JSON.stringify(st.firebaseConfig||DEFAULT_FIREBASE_CONFIG,null,2);openModal('firestoreModal')}
 async function saveFirestoreSettings(){try{const cfgText=firebaseConfigInput.value.trim();const firebaseConfig=parseFirebaseConfigText(cfgText);const centerId=firestoreCenterInput.value.trim()||'kien-nang';localStorage.setItem(FIRESTORE_SETTINGS_KEY,JSON.stringify({centerId,firebaseConfig}));localStorage.setItem(FIRESTORE_ENABLED_KEY,'1');if(firestoreUnsub)firestoreUnsub();firestoreReady=false;await initFirestoreIfEnabled();closeModal('firestoreModal');showToast('Đã lưu cấu hình online và kết nối Firestore');render()}catch(err){showToast('Cấu hình Firebase chưa đúng định dạng: '+err.message,'error')}}
 function disableFirestoreSync(){showToast('Bản này là online-only nên không thể tắt Firestore','warn')}
-function showToastBase(msg,type='success'){const c=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast '+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(35px)';setTimeout(()=>t.remove(),250)},2800)}function openModal(id){document.getElementById(id).classList.add('active')}function closeModal(id){document.getElementById(id).classList.remove('active')}function closeAllModals(){document.querySelectorAll('.modal-overlay').forEach(x=>x.classList.remove('active'))}
+function showToastBase(msg,type='success'){const c=document.getElementById('toastContainer'),t=document.createElement('div');t.className='toast '+type;t.textContent=msg;c.appendChild(t);setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(35px)';setTimeout(()=>t.remove(),250)},2800)}function openModal(id){document.getElementById(id).classList.add('active')}
+function closeModal(id){
+    const modal=document.getElementById(id);
+    modal.classList.remove('active');
+    if(studentEditorTool?.modalId===id)restoreStudentEditor(modal);
+}
+function closeAllModals(){
+    const active=document.querySelectorAll('.modal-overlay.active');
+    if(studentEditorTool&&active.length===1&&active[0].id===studentEditorTool.modalId){
+        closeModal(studentEditorTool.modalId);
+        return;
+    }
+    active.forEach(modal=>modal.classList.remove('active','student-editor-tool-modal'));
+    studentEditorTool=null;
+}
 function setViewBase(v){if(v==='admin'&&!isAdmin()){showToast('Chỉ Admin hoặc Super Admin mới mở được khu quản trị','warn');v='dashboard'}currentView=v;currentClass=null;render()}function markTabsBase(){['Dashboard','Debts','Schedule','Admin'].forEach(x=>{const el=document.getElementById('tab'+x);if(el)el.classList.remove('active')});updateAdminVisibility();if(currentView==='dashboard')tabDashboard.classList.add('active');if(currentView==='debts')tabDebts.classList.add('active');if(currentView==='schedule')tabSchedule.classList.add('active');if(currentView==='admin'&&document.getElementById('tabAdmin'))tabAdmin.classList.add('active')}
 function getVisibleClassEntries(){
     return Object.entries(data.classes||{}).filter(([name,cls])=>canViewClass(cls));
@@ -5323,9 +5391,11 @@ function buildAttendanceRoster(className,cls,search,currentClassSize=tuitionClas
         const dueHtml=(info.due>0||info.startSession||info.studentOverride||archived)
             ?`<b>${money(info.due)}</b><span class="tuition-formula">${esc(tuitionFormulaText(info))}</span>`
             :`<span class="tuition-not-started">Chưa phát sinh</span><span class="tuition-formula">Tính từ buổi đầu có mặt</span>`;
-        const rowActions=mayEdit?(archived||forwarded
-            ?`<span class="readonly-chip">${archived?'Công nợ ở lớp mới':'Nợ đã sang đợt sau'}</span> <button class="btn btn-blue" title="CRM học sinh" onclick="openStudentCRMModal('${classArg}',${st.id})">🎯</button> <button class="btn btn-danger" title="Xoá bản ghi cũ" onclick="confirmDeleteStudent('${classArg}',${st.id})">🗑️</button>`
-            :`${studentTuitionAction(className,st)} <button class="btn btn-warn" title="Sửa học sinh" onclick="openAddStudentModal('${classArg}',${st.id})">✏️</button> <button class="btn btn-green" title="Cập nhật thanh toán" onclick="openPaymentModal('${classArg}',${st.id})">💰</button> <button class="btn btn-blue" title="CRM học sinh" onclick="openStudentCRMModal('${classArg}',${st.id})">🎯</button> <button class="btn btn-danger" title="Xoá học sinh" onclick="confirmDeleteStudent('${classArg}',${st.id})">🗑️</button>`):'<span class="readonly-chip">Chỉ xem</span>';
+        const editLabel=archived||forwarded?'Hồ sơ':'Chỉnh sửa';
+        const editAria=`${editLabel} học sinh ${studentName}${identity?' · '+identity:''}`;
+        const rowActions=mayEdit
+            ?`<button type="button" class="btn btn-soft roster-edit-btn" aria-haspopup="dialog" aria-label="${esc(editAria)}" onclick="openAddStudentModal('${classArg}',${st.id})">${editLabel}</button>`
+            :'<span class="readonly-chip">Chỉ xem</span>';
         rows+=row+`<td class="tuition-due-cell">${dueHtml}</td><td class="roster-actions-cell">${rowActions}</td></tr>`;
     }
     const summaryCounts=attendanceCounts.map(count=>`<td class="roster-session-cell">${count}/${activeCount}</td>`).join('');
@@ -5366,7 +5436,7 @@ renderDetailView=function(className){
         const d=cls.sessionDates[i-1]||'';
         header+=`<th class="roster-session-cell" scope="col"><span>B${i}</span> ${mayEdit?`<button class="edit-date-btn" onclick="openEditDateModal('${classArg}',${i-1})">✏️</button>`:''}${d?`<span class="session-date">${esc(d)}</span>`:''}${mayEdit?`<div class="attendance-session-tools"><button class="attendance-mini-btn" title="Chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',true)">✓ Tất cả</button><button class="attendance-mini-btn clear" title="Bỏ chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',false)">○ Bỏ</button></div>`:''}</th>`;
     }
-    header+='<th scope="col">Phải đóng</th><th scope="col">Thao tác</th>';
+    header+='<th scope="col">Phải đóng</th><th class="roster-actions-heading" scope="col">Thao tác</th>';
     mainContent.innerHTML=`<div class="detail-view attendance-clean-view class-roster-view" data-class-key="${classArg}"><div class="detail-header"><div><h2>📘 ${esc(cls.name||className)} <span class="class-code">Mã: ${esc(cls.code||className)}</span><span class="course-chip ${cls.courseStatus==='completed'?'old':'current'}">${courseLabel(cls)}</span>${infoClass.manualOverride?'<span class="tuition-custom-chip">Học phí đặt riêng</span>':''}${privateClassChip(cls)}<small>${cls.students.length} học sinh · ${cls.sessions} buổi · ${esc(cls.schedule||'Chưa có lịch học')} · Mức ${money(infoClass.rate)}/buổi (${infoClass.manualOverride?'quản trị đặt riêng':(infoClass.locked?'đã chốt theo '+infoClass.classSize+' HS':'tạm tính theo '+infoClass.currentClassSize+' HS')})</small></h2></div><div class="actions" style="border:none;padding:0"><button class="btn btn-gray" onclick="goBack()">← Quay lại</button>${mayEdit?`<button class="btn btn-green" onclick="openAddStudentModal('${classArg}')">➕ Thêm HS</button><button class="btn btn-blue" onclick="openBatchPaymentModal('${classArg}')">💵 Nhập tiền cả lớp</button>${isAdmin()?`<button class="btn btn-blue tuition-admin-btn" onclick="openClassTuitionModal('${classArg}')">💵 Sửa học phí</button>`:''}<button class="btn btn-warn" onclick="openCreateClassModal('${classArg}')">✏️ Sửa lớp</button><button class="btn btn-blue" onclick="openNewCourseModal('${classArg}')">🔁 Tạo đợt mới</button>${canDeleteClass(cls)?`<button class="btn btn-danger" onclick="confirmDeleteClass('${classArg}')">🗑️ Xoá lớp</button>`:''}`:''}</div></div>${getAbsentSummaryHtml(cls).replace('absent-box','attendance-summary-bar')}<div class="roster-tools"><div class="roster-search"><input type="search" aria-label="Tìm học sinh trong lớp" placeholder="Tìm tên hoặc số điện thoại" autocomplete="off" value="${esc(search)}" oninput="if(!event.isComposing)filterAttendanceRoster(this)" oncompositionend="filterAttendanceRoster(this)" /></div><span class="roster-count" role="status">${roster.countLabel}</span></div><div class="table-scroll class-roster-scroll" tabindex="0" role="region" aria-label="Bảng điểm danh và học phí"><table class="data-table attendance-table class-roster-table"><thead><tr>${header}</tr></thead><tbody>${roster.html}</tbody></table></div></div>`;
     const view=mainContent.querySelector('.class-roster-view');
     const newScroll=view.querySelector('.class-roster-scroll');
@@ -5440,21 +5510,79 @@ openPaymentModal=function(className,id){
     openModal('paymentModal');
 };
 
+let studentEditorTool=null;
+function studentRecordLocked(st){
+    return tuitionIsArchivedTransferSource(st)||tuitionIsCourseDebtForwarded(st);
+}
+function updateStudentEditorControls(classKey,st){
+    const locked=studentRecordLocked(st);
+    studentModalTitle.textContent=st?(locked?'Hồ sơ học sinh':'Sửa hồ sơ học sinh'):'Thêm học sinh';
+    const status=locked?(tuitionIsArchivedTransferSource(st)?'Công nợ ở lớp mới':'Nợ đã sang đợt sau'):'';
+    studentModalSub.textContent=[st?.name,classTitle(classKey),classCode(classKey),status].filter(Boolean).join(' · ');
+    studentEditorTools.hidden=!st;
+    studentEditorTuition.hidden=!st||locked||!isAdmin();
+    studentEditorPayment.hidden=!st||locked;
+    studentEditorDelete.hidden=!st;
+    studentEditorDelete.textContent=locked?'Xóa bản ghi cũ':'Xóa học sinh';
+    studentEditorFields.disabled=locked;
+    studentModalConfirm.hidden=locked;
+    studentEditorClose.textContent=locked?'Đóng':'Huỷ';
+}
+function openStudentEditorTool(button){
+    if(button.hidden||!studentModal.classList.contains('active'))return;
+    const classKey=addingToClass,studentId=editingStudentId;
+    const {cls,s}=crmStudent(classKey,studentId);
+    if(!s||!canEditClass(cls))return showToast('Hồ sơ hoặc quyền chỉnh sửa đã thay đổi.','warn');
+    const modalId=button.dataset.studentEditorTool;
+    const open={
+        studentTuitionModal:openStudentTuitionModal, paymentModal:openPaymentModal,
+        crmStudentModal:openStudentCRMModal, confirmModal:confirmDeleteStudent
+    }[modalId];
+    if(typeof open!=='function')return;
+    const paidBefore=Number(s.paid)||0;
+    const scrollTop=studentModal.firstElementChild.scrollTop;
+    open(classKey,s.id);
+    const modal=document.getElementById(modalId);
+    if(!modal?.classList.contains('active'))return;
+    studentEditorTool={modalId,classKey,studentId,paidBefore,scrollTop,button};
+    studentModal.classList.remove('active');
+    modal.classList.add('student-editor-tool-modal');
+    modal.firstElementChild.scrollTop=0;
+    const heading=modal.querySelector('h2');
+    if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+}
+function restoreStudentEditor(modal){
+    const {classKey,studentId,paidBefore,scrollTop,button}=studentEditorTool;
+    studentEditorTool=null;
+    modal.classList.remove('student-editor-tool-modal');
+    const {cls,s}=crmStudent(classKey,studentId);
+    if(!s||!canEditClass(cls)||addingToClass!==classKey||String(editingStudentId)!==String(studentId))return;
+    updateStudentEditorControls(classKey,s);
+    tuitionInput.value=tuitionInfo(s,cls).due;
+    const paid=Number(s.paid)||0;
+    if(paid!==paidBefore)paidInput.value=paid;
+    openModal('studentModal');
+    studentModal.firstElementChild.scrollTop=scrollTop;
+    (button.isConnected&&!button.hidden?button:studentModalTitle).focus({preventScroll:true});
+}
+
 const __tuitionOldOpenAddStudent=openAddStudentModal;
 openAddStudentModal=function(className,studentId=null){
-    __tuitionOldOpenAddStudent(className,studentId);
     const cls=data.classes?.[className];
-    const st=studentId?(cls?.students||[]).find(x=>String(x.id)===String(studentId)):null;
-    if(typeof studentEmailInput!=='undefined')studentEmailInput.value=st?.email||st?.studentEmail||'';
-    if(typeof studentUidInput!=='undefined')studentUidInput.value=st?.userId||st?.uid||st?.authUid||'';
+    if(!canEditClass(cls))return showToast('Vai trò hiện tại không được sửa học sinh lớp này','error');
+    const st=studentId==null?null:(cls.students||[]).find(x=>String(x.id)===String(studentId));
+    if(studentId!=null&&!st)return showToast('Không tìm thấy học sinh','error');
+    __tuitionOldOpenAddStudent(className,st?.id??null);
+    studentEmailInput.value=st?.email||st?.studentEmail||'';
+    studentUidInput.value=st?.userId||st?.uid||st?.authUid||'';
     const info=st?tuitionInfo(st,cls):null;
     tuitionInput.value=info?.due||0;
     tuitionInput.readOnly=true;
     const label=tuitionInput.closest('div')?.querySelector('label');
     if(label)label.textContent='Phải đóng';
-    let action=document.getElementById('studentProfileTuitionAction');
-    if(!action){action=document.createElement('div');action.id='studentProfileTuitionAction';tuitionInput.closest('div')?.appendChild(action)}
-    action.innerHTML=st?studentTuitionAction(className,st):'';
+    updateStudentEditorControls(className,st);
+    studentModal.firstElementChild.scrollTop=0;
+    studentModalTitle.focus({preventScroll:true});
 };
 handleSaveStudent=function(){
     const cls=data.classes[addingToClass];
@@ -5466,6 +5594,7 @@ handleSaveStudent=function(){
     const payload={name,grade:studentGradeInput.value.trim(),phone:studentPhoneInput.value.trim(),parentPhone:parentPhoneInput.value.trim(),school:schoolInput.value.trim(),email,studentEmail:email,userId,tuition:0,paid:Math.max(0,Number(paidInput.value)||0),status:statusInput.value,note:noteInput.value.trim()};
     if(editingStudentId){
         const st=cls.students.find(x=>String(x.id)===String(editingStudentId));
+        if(!st||studentRecordLocked(st))return showToast('Hồ sơ của lớp hoặc đợt cũ chỉ dùng để đối chiếu.','warn');
         Object.assign(st,payload,{updatedAt:new Date().toISOString()});
     }else{
         cls.students.push({id:nextStudentId++,...payload,attendance:makeAttendanceForSessions(cls.sessions),attendanceStartSession:(typeof ux88NextAttendanceStartSession==='function'?ux88NextAttendanceStartSession(cls):1),paymentNote:'',classId:cls.id,classKey:addingToClass,classCode:cls.code,teacherId:cls.teacherId||getActiveUserId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()});
@@ -7822,7 +7951,10 @@ async function studentTuitionCommit(key,modalId,apply){
         closeModal(modalId);render();
         if(modalId==='studentTuitionModal'){
             if(document.getElementById('paymentModal')?.classList.contains('active'))openPaymentModal(saved.classKey,saved.studentId);
-            if(document.getElementById('studentModal')?.classList.contains('active'))openAddStudentModal(saved.classKey,saved.studentId);
+            if(studentModal.classList.contains('active')&&addingToClass===saved.classKey&&String(editingStudentId)===String(saved.studentId)){
+                const {cls,s}=crmStudent(saved.classKey,saved.studentId);
+                if(s)tuitionInput.value=tuitionInfo(s,cls).due;
+            }
         }
         logActivity(saved.action,saved.detail,saved.classKey,saved.studentId);
         showToast(saved.success);
