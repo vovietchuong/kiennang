@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kiên Năng v19.7 · Quản lý lớp học</title>
+    <title>Kiên Năng v19.8 · Quản lý lớp học</title>
     <style>
         *{margin:0;padding:0;box-sizing:border-box}
         body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f4f7fc;color:#1e293b;padding:24px;min-height:100vh}.app{max-width:1500px;margin:0 auto}
@@ -996,41 +996,97 @@
             .class-roster-view .class-roster-table .roster-name-cell,
             .class-roster-view .class-roster-table thead th {position: static; box-shadow: none}
         }
-        /* Bố cục trang làm việc và điểm danh theo buổi v19.7. */
+        /* Bố cục trang làm việc và bảng màu Kiên Năng v19.8. */
         .workspace-layout {
-            --work-bg: #f3f6fa;
-            --work-card: #fff;
-            --work-soft: #f1f5fa;
-            --work-line: #dbe4ee;
-            --work-text: #172a40;
-            --work-muted: #52667b;
-            --work-primary: #163b5b;
-            --work-accent: #fff;
-            --work-ring: #2874b2;
-            --work-green-bg: #e7f5ef;
-            --work-green: #176249;
-            --work-red-bg: #fcecea;
-            --work-red: #98382f;
-            --work-warn-bg: #fff4de;
-            --work-warn: #784d16;
-            background: var(--work-bg) !important;
+            color-scheme: light;
+            --work-bg: #e8e7dd;
+            --work-card: #f2efe5;
+            --work-row: #edece2;
+            --work-field: #f5f2e9;
+            --work-soft: #e8ebe1;
+            --work-line: #cdd3c8;
+            --work-control-line: #778d82;
+            --work-text: #253a36;
+            --work-muted: #50635c;
+            --work-primary: #355d52;
+            --work-accent: #f5f2e9;
+            --work-ring: #4b786b;
+            --work-nav: #e3e8de;
+            --work-feature: #dce8dd;
+            --work-rail: #648b7b;
+            --work-brand-from: #365b51;
+            --work-brand-to: #527168;
+            --work-brand-text: #f3f0e7;
+            --work-blue-bg: #e0e7e8;
+            --work-blue: #3d5264;
+            --work-blue-rail: #758e9a;
+            --work-green-bg: #deeadf;
+            --work-green: #305d47;
+            --work-red-bg: #eee0da;
+            --work-red: #813f36;
+            --work-warn-bg: #eee4cf;
+            --work-warn: #72551e;
+            --work-shadow: 0 8px 24px rgba(31, 50, 43, .09);
+            --work-scrim: rgba(31, 47, 42, .38);
         }
         .workspace-layout.dark-mode {
-            --work-bg: #0e1725;
-            --work-card: #162233;
-            --work-soft: #1c2c40;
-            --work-line: #31445a;
-            --work-text: #e4edf6;
-            --work-muted: #aec0d3;
-            --work-primary: #bfddf5;
-            --work-accent: #122337;
-            --work-ring: #80baf1;
-            --work-green-bg: #183e34;
-            --work-green: #a8e1c5;
-            --work-red-bg: #4b282a;
-            --work-red: #ffc1b9;
-            --work-warn-bg: #47381f;
-            --work-warn: #f7d699;
+            color-scheme: dark;
+            --work-bg: #2e3a3f;
+            --work-card: #39474b;
+            --work-row: #3d4b4e;
+            --work-field: #354246;
+            --work-soft: #424f51;
+            --work-line: #536467;
+            --work-control-line: #8ca49d;
+            --work-text: #e0e8e1;
+            --work-muted: #bdcbc4;
+            --work-primary: #adc9bc;
+            --work-accent: #213932;
+            --work-ring: #9fc4b6;
+            --work-nav: #364542;
+            --work-feature: #43554f;
+            --work-rail: #88aa9a;
+            --work-brand-from: #3c5550;
+            --work-brand-to: #4a625c;
+            --work-brand-text: #e1eae1;
+            --work-blue-bg: #445561;
+            --work-blue: #d0dce5;
+            --work-blue-rail: #8fa6b1;
+            --work-green-bg: #43594c;
+            --work-green: #c2deca;
+            --work-red-bg: #5b4946;
+            --work-red: #f1c6bd;
+            --work-warn-bg: #5a5240;
+            --work-warn: #ead8ac;
+            --work-shadow: 0 9px 26px rgba(16, 25, 28, .2);
+            --work-scrim: rgba(24, 31, 33, .55);
+        }
+        body.workspace-layout {
+            --ux-bg: var(--work-bg);
+            --ux-card: var(--work-card);
+            --ux-soft: var(--work-soft);
+            --ux-line: var(--work-line);
+            --ux-text: var(--work-text);
+            --ux-muted: var(--work-muted);
+            --ux-primary: var(--work-primary);
+            --ux-shadow: var(--work-shadow);
+            --pro-bg: var(--work-bg);
+            --pro-surface: var(--work-card);
+            --pro-surface-2: var(--work-soft);
+            --pro-text: var(--work-text);
+            --pro-muted: var(--work-muted);
+            --pro-line: var(--work-line);
+            --pro-primary: var(--work-primary);
+            --pro-primary-2: var(--work-ring);
+            --pro-accent: var(--work-warn);
+            --pro-success: var(--work-green);
+            --pro-danger: var(--work-red);
+            --pro-info: var(--work-blue);
+            --pro-shadow: var(--work-shadow);
+            --pro-soft-blue: var(--work-blue-bg);
+            --pro-soft-gold: var(--work-warn-bg);
+            background: var(--work-bg) !important;
+            color: var(--work-text) !important;
         }
         .workspace-layout [hidden] {display:none!important}
         .workspace-layout :is(button, summary, a):focus-visible {outline:2px solid var(--work-ring);outline-offset:2px}
@@ -1059,15 +1115,21 @@
         .workspace-layout .toolbar {margin-bottom:12px;align-items:stretch}
         .workspace-layout .admin-search-wrap {width:min(100%, 36rem)}
         .workspace-layout .toolbar .search {min-width:0;width:100%;box-shadow:none!important}
-        .workspace-layout .ux65-sidebar {
-            border-radius:12px;box-shadow:none;background:var(--work-card);border-color:var(--work-line);
+        body.workspace-layout .ux65-sidebar {
+            border-radius:12px;box-shadow:none;background:var(--work-nav);border-color:var(--work-line);
         }
-        .workspace-layout .ux65-brand {background:var(--work-primary);color:var(--work-accent);padding:18px 15px}
+        .workspace-layout .ux65-brand {
+            background:linear-gradient(115deg,var(--work-brand-from),var(--work-brand-to));
+            color:var(--work-brand-text);padding:19px 15px;
+        }
         .workspace-layout .ux65-brand b {font-size:19px}
         .workspace-layout .ux65-nav {padding:11px 9px;gap:3px}
-        .workspace-layout .ux65-nav button {min-height:40px;border-radius:8px;font-weight:680;color:var(--work-text)}
+        .workspace-layout .ux65-nav button {min-height:40px;border-radius:8px!important;font-weight:650;color:var(--work-text)}
         .workspace-layout .ux65-nav button:hover {background:var(--work-soft)}
-        .workspace-layout .ux65-nav button.active {background:var(--work-primary);color:var(--work-accent)}
+        .workspace-layout .ux65-nav button.active {
+            background:var(--work-feature)!important;color:var(--work-text)!important;
+            box-shadow:inset 3px 0 var(--work-rail);font-weight:750;
+        }
         .workspace-layout.role-student .ux65-nav .teacher-main,
         .workspace-layout.role-student .ux65-action-menu .teacher-main {display:none!important}
         .workspace-layout .ux65-action-menu,
@@ -1091,7 +1153,7 @@
         .workspace-layout .work-button-primary {
             background:var(--work-primary);border-color:var(--work-primary);color:var(--work-accent);
         }
-        .workspace-layout .work-button-primary:hover {filter:brightness(1.13);background:var(--work-primary)}
+        .workspace-layout .work-button-primary:hover {box-shadow:0 0 0 2px var(--work-control-line);background:var(--work-primary)}
         .workspace-layout .work-button:disabled {opacity:.48;cursor:default}
         .work-tag {
             display:inline-flex;align-items:center;max-width:100%;border-radius:6px;padding:4px 8px;
@@ -1100,18 +1162,25 @@
         .work-tag.done {background:var(--work-green-bg);color:var(--work-green)}
         .work-tag.pending {background:var(--work-warn-bg);color:var(--work-warn)}
         #todayWorkspace {margin-bottom:16px}
-        .today-workspace-head {display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
-        .today-workspace-head h2 {color:var(--work-text);font-size:clamp(22px, 2.3vw, 30px);font-weight:790}
+        .today-workspace-head {
+            display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px;padding:12px 15px;
+            background:linear-gradient(105deg,var(--work-feature),var(--work-card));
+            border:1px solid var(--work-line);border-inline-start:3px solid var(--work-rail);border-radius:10px;
+        }
+        .today-workspace-head h2 {color:var(--work-text);font-size:clamp(22px, 2.3vw, 30px);font-weight:760;letter-spacing:-.02em}
         .today-workspace-actions {display:flex;gap:6px;flex-wrap:wrap}
-        .today-schedule-card {border:1px solid var(--work-line);background:var(--work-card);border-radius:12px}
-        .today-schedule-heading {padding:13px 15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px}
+        .today-schedule-card {border:1px solid var(--work-line);background:var(--work-card);border-radius:12px;overflow:hidden}
+        .today-schedule-heading {
+            padding:13px 15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px;
+            background:var(--work-blue-bg);
+        }
         .today-schedule-heading h3 {color:var(--work-text);font-size:16px}
         .today-schedule-summary {display:flex;flex-wrap:wrap;gap:5px}
         .today-schedule-row {
             display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto;gap:9px 16px;
             align-items:center;padding:10px 15px;border-top:1px solid var(--work-line);
         }
-        .today-schedule-time {color:var(--work-primary);font-variant-numeric:tabular-nums;font-size:13px;font-weight:750}
+        .today-schedule-time {color:var(--work-blue);font-variant-numeric:tabular-nums;font-size:13px;font-weight:700}
         .today-schedule-name {min-width:0;color:var(--work-text);overflow-wrap:anywhere}
         .today-schedule-meta {display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin-top:4px;font-size:12px;color:var(--work-muted)}
         .today-schedule-actions {display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
@@ -1146,7 +1215,7 @@
         .class-tools-popup .danger {border-top:1px solid var(--work-line);color:var(--work-red)}
         .class-roster-mode {display:flex;gap:4px;width:max-content;max-width:100%;padding:3px;background:var(--work-soft);border:1px solid var(--work-line);border-radius:9px}
         .workspace-layout .class-roster-mode .work-button {background:transparent;border-color:transparent;min-height:35px}
-        .workspace-layout .class-roster-mode .work-button[aria-pressed="true"] {background:var(--work-card);border-color:var(--work-line);color:var(--work-primary)}
+        .workspace-layout .class-roster-mode .work-button[aria-pressed="true"] {background:var(--work-feature);border-color:var(--work-control-line);color:var(--work-text)}
         .class-roster-mode-label {font-size:13px;color:var(--work-muted)}
         .workspace-layout .class-roster-view .roster-tools {margin:10px 0}
         .workspace-layout .class-roster-view .attendance-summary-bar {margin:8px 0}
@@ -1156,10 +1225,11 @@
             background:none;border:1px solid transparent;border-radius:6px;min-height:31px;padding:3px 2px;
             color:var(--work-primary);font:inherit;font-size:12px;font-weight:720;text-align:left;cursor:pointer;
         }
-        .roster-student-controls .roster-action-link:hover {background:var(--work-soft)}
+        .roster-student-controls .roster-action-link:hover {background:var(--work-feature)}
+        .roster-student-controls .roster-transfer-btn {color:var(--work-muted);font-weight:650}
         .roster-session-head {
             display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:7px 12px;
-            padding:10px 12px;margin-top:9px;border:1px solid var(--work-line);border-radius:9px;background:var(--work-soft);
+            padding:10px 12px;margin-top:9px;border:1px solid var(--work-line);border-radius:9px;background:var(--work-blue-bg);
         }
         .roster-session-field {display:grid;gap:4px;min-width:0;flex:1 0 min(100%, 185px);max-width:270px}
         .roster-session-field label {font-size:12px;font-weight:700;color:var(--work-muted)}
@@ -1172,18 +1242,20 @@
         .session-roster-header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 12px}
         .session-roster-header .roster-tools {display:flex;gap:3px 8px;min-width:0}
         .session-roster-header .roster-search {flex:1 1 10rem}
-        .session-roster-list {list-style:none;margin:0;padding:0;border:1px solid var(--work-line);border-radius:9px}
+        .session-roster-list {list-style:none;margin:0;padding:0;border:1px solid var(--work-line);border-radius:9px;overflow:hidden}
         .session-roster-row {
             display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center;
             padding:7px 12px;min-height:63px;color:var(--work-text);
         }
         .session-roster-row + .session-roster-row {border-top:1px solid var(--work-line)}
+        .session-roster-row:nth-child(even) {background:var(--work-row)}
+        .session-roster-row:focus-within {background:var(--work-feature)}
         .session-roster-name {font-size:14px;font-weight:760;line-height:1.35;overflow-wrap:anywhere}
         .session-roster-meta {color:var(--work-muted);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
         .session-roster-controls {display:flex;gap:4px}
-        .session-roster-controls .work-button {min-height:44px;white-space:nowrap;padding-inline:8px}
-        .session-roster-controls .is-present[aria-pressed="true"] {background:var(--work-green-bg);color:var(--work-green);border-color:currentColor}
-        .session-roster-controls .is-absent[aria-pressed="true"] {background:var(--work-red-bg);color:var(--work-red);border-color:currentColor}
+        .session-roster-controls .work-button {min-height:44px;white-space:nowrap;padding-inline:8px;font-weight:650}
+        .session-roster-controls .is-present[aria-pressed="true"] {background:var(--work-green-bg);color:var(--work-green);border-color:var(--work-rail);font-weight:760}
+        .session-roster-controls .is-absent[aria-pressed="true"] {background:var(--work-red-bg);color:var(--work-red);border-color:var(--work-line);font-weight:760}
         .session-roster-readonly {font-size:12px;font-weight:670;color:var(--work-muted);text-align:right}
         .session-roster-empty {padding:15px;color:var(--work-muted);font-size:13px}
         .session-print-state {display:none}
@@ -1209,7 +1281,7 @@
             .workspace-layout.role-superadmin #syncBadge {display:none}
             .workspace-layout .ux65-action-menu,
             .workspace-layout .ux65-noti-panel {top:65px;right:8px}
-            .workspace-layout .ux70-bottom-nav {
+            body.workspace-layout .ux70-bottom-nav {
                 left:0;right:0;bottom:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;
                 padding:3px 5px calc(3px + env(safe-area-inset-bottom,0px));border-radius:0;
                 background:var(--work-card);border:0;border-top:1px solid var(--work-line);box-shadow:0 -3px 14px rgba(23,42,64,.06);
@@ -1220,7 +1292,7 @@
             }
             .workspace-layout .ux70-bottom-nav button[data-workspace-nav].active {background:var(--work-soft);color:var(--work-primary)}
             .workspace-layout .ux70-bottom-nav button span {font-size:15px;line-height:1}
-            .today-workspace-head {margin:8px 0}
+            .today-workspace-head {margin:8px 0;padding:9px 10px}
             .today-workspace-head h2 {font-size:21px}
             .today-workspace-actions .work-button {min-height:39px;padding-inline:8px;font-size:12px}
             .today-schedule-row {grid-template-columns:minmax(0,1fr) auto;padding:9px 10px;gap:3px 7px}
@@ -1258,6 +1330,218 @@
             .workspace-layout :is(.ux65-sidebar,.ux70-bottom-nav,.class-roster-back,.class-roster-actions,.class-roster-mode,.roster-session-tools,.work-button,.roster-action-link) {display:none!important}
             .workspace-layout .class-roster-view.detail-view {padding:0!important;border:0!important}
             .session-print-state {display:inline;font-size:12px}
+        }
+        /* Cùng bảng màu cho các màn hình và biểu mẫu có từ những phiên bản trước. */
+        body.workspace-layout :is(.class-card.pro,.panel,.modal,.calendar-shell,.schedule-side,.weekly-fixed-card,
+            .admin-section,.admin-card,.empty-state,.planner-card,.global-planner-panel,
+            .income-panel,.income-kpi,.income-filter-card,.income-basis-switch,.ledger-kpi) {
+            background:var(--work-card)!important;
+            border-color:var(--work-line)!important;
+            box-shadow:none!important;
+            backdrop-filter:none;
+        }
+        body.workspace-layout :is(.modal,.command-box,.ux65-action-menu,.ux65-noti-panel,.class-tools-popup) {
+            background:var(--work-card)!important;color:var(--work-text);
+            border-color:var(--work-line)!important;box-shadow:var(--work-shadow)!important;
+        }
+        body.workspace-layout :is(.modal-overlay,.command-overlay) {background:var(--work-scrim);backdrop-filter:none}
+        body.workspace-layout .ux65-action-menu button {color:var(--work-text);font-weight:680}
+        body.workspace-layout .ux65-action-menu button:hover {background:var(--work-feature)}
+        body.workspace-layout :is(.overview-mini,.mini-card,.planner-kpi,.overview-tools .hint,.debt-pro-kpi,
+            .class-tuition-kpi,.batch-payment-kpi,.prior-course-adjust-kpi,.transfer-preview,.payment-ledger-preview,
+            .ledger-table-wrap,.batch-payment-table-wrap,.student-editor-tools,.income-track,
+            .auth-state-box,.safe-note,.course-copy-box,.fixed-allow-row,.planner-form-horizontal) {
+            background:var(--work-row)!important;border-color:var(--work-line)!important;color:var(--work-text)!important;
+        }
+        body.workspace-layout :is(.today-title,.overview-title,.calendar-title,.detail-header h2,.admin-section h2,
+            .class-name,.student-name,.crm-profile-name,.planner-card h2,.planner-card h3,.modal h2,.modal h3,.modal h4,
+            .modal label,.debt-pro-head h2,.debt-pro-kpi b,.overview-mini .v,.planner-kpi b,
+            .income-head h2,.income-panel-head h3,.income-kpi .v,.income-month-net,.income-basis-switch strong,
+            .ledger-kpi b,.class-tuition-kpi b,.batch-payment-kpi b,.prior-course-adjust-kpi b,.lesson-journal-entry-head b) {
+            color:var(--work-text)!important;
+        }
+        body.workspace-layout :is(.subtext,.overview-title span,.teacher-owner,.progress-text,.overview-mini .k,.stat-card .label,
+            .modal .sub,.calendar-sub,.weekly-fixed-title span,.fixed-time-label,.fixed-day-head small,.planner-help,.planner-field label,
+            .planner-kpi span,.debt-pro-head p,.debt-pro-kpi span,.tuition-formula,.session-date,.lesson-journal-entry-date,
+            .lesson-journal-note dt,.income-head p,.income-filter-card label,.income-kpi .k,.income-kpi .s,
+            .income-month-label,.income-panel-head span,.income-basis-help,.income-filter-note,.income-empty,
+            .ledger-kpi span,.class-tuition-kpi span,.batch-payment-kpi span,.prior-course-adjust-kpi span) {
+            color:var(--work-muted)!important;
+        }
+        body.workspace-layout .stat-card {
+            background:var(--work-card)!important;border-color:var(--work-line)!important;box-shadow:none!important;
+        }
+        body.workspace-layout .stat-card .num:not(.money):not(.debt) {color:var(--work-text)!important;font-weight:760}
+        body.workspace-layout :is(.money,.income-kpi .s.up,.payment-ledger-line .amount.in,.tuition-due-cell b) {color:var(--work-green)!important}
+        body.workspace-layout :is(.debt,.income-kpi .s.down,.income-month-net.negative,.payment-ledger-line .amount.out,.lesson-journal-save-error) {
+            color:var(--work-red)!important;
+        }
+
+        body.workspace-layout :is(.search,.roster-search input,.roster-session-field select,.overview-tools select,
+            .calendar-controls select,.planner-form select,.planner-form input:not([type="checkbox"]),
+            .modal input:not([type="checkbox"]):not([type="radio"]),.modal select,.modal textarea,
+            .income-filter-card select,.command-input,.admin-role-select) {
+            background:var(--work-field)!important;color:var(--work-text)!important;
+            border-color:var(--work-control-line)!important;box-shadow:none!important;
+        }
+        body.workspace-layout :is(input,textarea)::placeholder {color:var(--work-muted);opacity:.9}
+        body.workspace-layout :is(input,select,textarea):focus {
+            border-color:var(--work-ring)!important;box-shadow:0 0 0 1px var(--work-ring)!important;
+        }
+        body.workspace-layout :is(#payTuitionInput,#tuitionInput,#classFeeInput,#newCourseFeeInput)[readonly] {
+            background:var(--work-soft)!important;color:var(--work-text)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout :is(.btn-primary,.btn-blue,.tab.active,.calendar-mode .btn.active,.crm-tab.active,.income-basis-btn.active) {
+            background:var(--work-primary)!important;border-color:var(--work-primary)!important;
+            color:var(--work-accent)!important;box-shadow:none!important;
+        }
+        body.workspace-layout :is(.btn-soft,.btn-gray,.calendar-controls .btn:not(.active),.income-basis-btn:not(.active),.ux-mode-btn) {
+            background:var(--work-soft)!important;border-color:var(--work-line)!important;color:var(--work-text)!important;
+        }
+        body.workspace-layout :is(.btn-green,.status-chip.done,.status-chip.high,.student-status-chip.active,.attendance-summary-bar.ok,
+            .absent-box.ok,.payment-auto-note,.class-tuition-preview,.batch-payment-preview,.prior-course-adjust-preview,.planner-ok) {
+            background:var(--work-green-bg)!important;color:var(--work-green)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout :is(.btn-warn,.attendance-summary-bar.warn,.absent-box.warn,.class-tuition-warning,.status-chip.mid,
+            .fixed-conflict-box,.fixed-special-note,.planner-warn,.planner-slot.student-busy,.income-split-chip.center) {
+            background:var(--work-warn-bg)!important;color:var(--work-warn)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout :is(.btn-danger,.student-status-chip.left,.planner-slot.busy) {
+            background:var(--work-red-bg)!important;color:var(--work-red)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout :is(.class-code,.course-chip.current,.student-status-chip.transferred,.status-chip.low,
+            .debt-rule-chip,.tuition-custom-chip,.income-rank,.income-split-chip.teacher,.planner-slot.pick,
+            .planner-student-chip,.prior-course-adjust-btn,.class-tuition-custom-box,.income-footnote,.performance-banner) {
+            background:var(--work-blue-bg)!important;color:var(--work-blue)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout :is(.badge,.course-chip.old,.student-status-chip.paused,.status-chip.none,
+            .tuition-not-started,.attendance-summary-bar.wait,.attendance-locked,.readonly-chip,.planner-slot.unavailable) {
+            background:var(--work-soft)!important;color:var(--work-muted)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout .class-card.pro .actions .btn:not(.btn-danger) {
+            background:var(--work-soft)!important;color:var(--work-text)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout .class-card.pro .actions .btn[onclick^="viewClass"] {background:var(--work-feature)!important}
+        body.workspace-layout .class-card.pro:hover {transform:none;border-color:var(--work-control-line)!important}
+        body.workspace-layout .class-card.pro::before {width:4px;background:var(--work-line)!important}
+        body.workspace-layout .class-card.pro:is(.high,.done)::before {background:var(--work-rail)!important}
+        body.workspace-layout .class-card.pro.mid::before {background:var(--work-control-line)!important}
+        body.workspace-layout .class-card.pro.low::before {background:var(--work-blue-rail)!important}
+        body.workspace-layout .progress-wrap {background:var(--work-soft)!important}
+        body.workspace-layout .progress-fill {background:var(--work-rail)!important}
+        body.workspace-layout .progress-fill.low {background:var(--work-blue-rail)!important}
+
+        /* Hàng học sinh có nền đục để cột Họ tên vẫn rõ khi cuộn ngang. */
+        body.workspace-layout .class-roster-view {--roster-heading-bg:var(--work-blue-bg)}
+        body.workspace-layout :is(.table-scroll,.class-roster-scroll,.data-table td) {border-color:var(--work-line)!important}
+        body.workspace-layout :is(.data-table thead th,.summary-row td) {
+            background:var(--work-blue-bg)!important;color:var(--work-text)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout .class-roster-table .student-row td {
+            background:var(--work-card)!important;color:var(--work-text);
+        }
+        body.workspace-layout .class-roster-table .student-row:nth-child(even) td {background:var(--work-row)!important}
+        body.workspace-layout .data-table tr:hover td {background:var(--work-soft)!important}
+        body.workspace-layout .class-roster-table .student-row:is(:hover,:focus-within) td {background:var(--work-feature)!important}
+        body.workspace-layout .class-roster-table tbody tr:hover {outline:0}
+        body.workspace-layout .class-roster-table .roster-name-cell {box-shadow:3px 0 5px -5px var(--work-text)}
+        body.workspace-layout :is(.attendance-mini-btn,.edit-date-btn) {background:var(--work-card);color:var(--work-blue)}
+        body.workspace-layout .attendance-mini-btn.clear {background:transparent;color:var(--work-muted)}
+        body.workspace-layout :is(.roster-search input,.roster-session-field select):focus {outline-offset:2px}
+        body.workspace-layout .lesson-journal-entry {background:var(--work-row);border-color:var(--work-line)}
+        body.workspace-layout .lesson-journal-mark {background:var(--work-rail)}
+
+        body.workspace-layout .attendance-table input[type="checkbox"] {
+            appearance:none;display:inline-grid;place-content:center;vertical-align:middle;
+            border:1px solid var(--work-control-line)!important;border-radius:5px;
+            background:var(--work-field)!important;color:var(--work-accent)!important;
+            box-shadow:none!important;cursor:pointer;
+        }
+        body.workspace-layout .attendance-table input[type="checkbox"]:checked {
+            background:var(--work-primary)!important;border-color:var(--work-primary)!important;
+        }
+        body.workspace-layout .attendance-table input[type="checkbox"]:checked::after {
+            content:"";width:5px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;
+            transform:translateY(-1px) rotate(45deg);
+        }
+        body.workspace-layout .attendance-table input[type="checkbox"]:focus-visible {
+            outline:2px solid var(--work-ring);outline-offset:2px;
+        }
+        body.workspace-layout .attendance-table input[type="checkbox"]:disabled {opacity:.65;cursor:default}
+        @media (forced-colors:active) {
+            body.workspace-layout .attendance-table input[type="checkbox"] {appearance:auto}
+            body.workspace-layout .attendance-table input[type="checkbox"]:checked::after {content:none}
+        }
+
+        /* Lịch vẫn phân biệt từng lớp bằng viền màu. Tên và giờ dùng chữ dễ đọc. */
+        body.workspace-layout :is(.weekly-fixed-head,.fixed-week-header,.fixed-day-head,.fixed-week-corner,
+            .fixed-time-axis,.fixed-calendar-help,.calendar-dow,.week-date,.agenda-day-title,
+            .planner-cell.head,.planner-cell.time,.planner-checks-inline label) {
+            background:var(--work-blue-bg)!important;color:var(--work-blue)!important;border-color:var(--work-line)!important;
+        }
+        body.workspace-layout :is(.fixed-week-scroll,.weekly-fixed-day,.weekly-fixed-day-head,.calendar-day,.week-events,
+            .agenda-day-events,.planner-cell,.planner-grid) {
+            background:var(--work-card);color:var(--work-text);border-color:var(--work-line);
+        }
+        body.workspace-layout :is(.calendar-day.muted,.fixed-day-column.today) {background-color:var(--work-row);color:var(--work-muted)}
+        body.workspace-layout .fixed-day-head.today {background:var(--work-feature)!important;box-shadow:inset 0 -2px var(--work-rail)}
+        body.workspace-layout .fixed-day-column {
+            background-color:var(--work-card);border-color:var(--work-line);
+            background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 11px,var(--work-row) 11px,var(--work-row) 12px),
+                repeating-linear-gradient(to bottom,transparent 0,transparent 47px,var(--work-line) 47px,var(--work-line) 48px);
+        }
+        body.workspace-layout .fixed-day-column:is(:hover,.fixed-drop-target) {background-color:var(--work-feature)}
+        body.workspace-layout .fixed-day-column.fixed-drop-target {box-shadow:inset 0 0 0 2px var(--work-ring)}
+        body.workspace-layout :is(.fixed-week-event,.calendar-event,.weekly-fixed-item,.upcoming-item) {
+            background:var(--work-blue-bg)!important;
+            background:color-mix(in srgb,var(--work-card) 84%,var(--ev,var(--work-rail)))!important;
+            color:var(--work-text)!important;
+            border-color:var(--work-line)!important;
+            border-inline-start-color:var(--ev,var(--work-rail))!important;
+            border-inline-start-color:color-mix(in srgb,var(--ev,var(--work-rail)) 64%,var(--work-rail))!important;
+            box-shadow:none!important;
+        }
+        body.workspace-layout :is(.fixed-week-event,.calendar-event) :is(.time,.fixed-event-time,.fixed-event-room) {color:var(--work-text)}
+        body.workspace-layout .calendar-event.type-session {background:var(--work-row)!important}
+        body.workspace-layout :is(.fixed-special-event.kind-extra,.calendar-event.fixed-special-calendar-event) {
+            background:var(--work-warn-bg)!important;color:var(--work-warn)!important;border-inline-start-color:var(--work-warn)!important;
+        }
+        body.workspace-layout .fixed-special-event.kind-makeup {
+            background:var(--work-blue-bg)!important;color:var(--work-blue)!important;border-inline-start-color:var(--work-blue)!important;
+        }
+        body.workspace-layout .fixed-special-badge {background:var(--work-card)}
+        body.workspace-layout .calendar-event.fixed-special-calendar-event {outline-color:var(--work-control-line)}
+        body.workspace-layout .fixed-now-line,
+        body.workspace-layout .fixed-now-line::before {background:var(--work-red)}
+        body.workspace-layout .planner-slot.free {background:var(--work-green-bg);color:var(--work-green);border-color:var(--work-line)}
+
+        body.workspace-layout .income-head {
+            background:linear-gradient(105deg,var(--work-feature),var(--work-card));
+            color:var(--work-text);border:1px solid var(--work-line);
+            border-inline-start:3px solid var(--work-rail);box-shadow:none;
+        }
+        body.workspace-layout :is(.income-kpi,.income-month-row) .v {font-variant-numeric:tabular-nums}
+        body.workspace-layout .income-kpi::before {background:var(--work-rail)}
+        body.workspace-layout .income-kpi.warn::before {background:var(--work-warn)}
+        body.workspace-layout .income-kpi:is(.teacher,.center,.strong)::before {background:var(--work-blue-rail)}
+        body.workspace-layout .income-share-fill,body.workspace-layout .income-bar.received {background:var(--work-rail)}
+        body.workspace-layout .income-bar.adjusted {background:var(--work-warn)}
+        body.workspace-layout .toast {
+            background:var(--work-brand-from)!important;color:var(--work-brand-text);
+            border-left-color:var(--work-rail)!important;box-shadow:var(--work-shadow);
+        }
+        body.workspace-layout .toast.warn {border-left-color:var(--work-warn)!important}
+        body.workspace-layout .toast.error {border-left-color:var(--work-red)!important}
+
+        @media print {
+            body.workspace-layout,body.workspace-layout.dark-mode {
+                color-scheme:light;
+                --work-bg:#fff;--work-card:#fff;--work-row:#fff;--work-field:#fff;
+                --work-soft:#f3f3ef;--work-blue-bg:#f0f2f1;--work-line:#c1c6c4;
+                --work-text:#172621;--work-muted:#46544f;--work-primary:#355d52;--work-accent:#fff;
+                --work-green:#305d47;--work-red:#813f36;--work-warn:#72551e;--work-blue:#3d5264;
+                --work-green-bg:#edf3ed;--work-red-bg:#f7efeb;--work-warn-bg:#f6f1e3;
+            }
         }
     </style>
 </head>
@@ -9265,6 +9549,7 @@ document.addEventListener('keydown',event=>{
     const sidebarLauncher=[...document.querySelectorAll('[aria-controls="ux65Sidebar"][aria-expanded="true"]')].find(b=>b.offsetWidth);
     if(sidebarLauncher){ux65CloseSidebar();sidebarLauncher.focus()}
 });
+uxApplyTheme();
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllModals()});init();
 setTimeout(()=>{const report=step3RunDiagnostics();if(!report.ok)console.warn('Kiên Năng maintenance check',report)},0);
 </script>
