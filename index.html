@@ -932,6 +932,52 @@
         #studentModal [hidden] {display: none !important}
         #paymentModal.student-editor-tool-modal #paymentStudentTuitionAction {display: none}
 
+
+        /* Nhật ký buổi dạy trong trang lớp. */
+        .lesson-journal-dialog {
+            max-width: 690px;
+            max-height: calc(100dvh - 36px);
+        }
+        .lesson-journal-dialog [hidden] {display: none !important}
+        .lesson-journal-fields {min-width: 0; margin: 0; padding: 0; border: 0}
+        .lesson-journal-fields textarea {min-height: 80px; resize: vertical}
+        #lessonJournalContent {min-height: 112px}
+        .lesson-journal-list {display: grid; gap: 10px}
+        .lesson-journal-entry {
+            padding: 12px;
+            border: 1px solid var(--ux-line);
+            border-radius: 12px;
+            background: var(--ux-card);
+        }
+        .lesson-journal-entry-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px 12px;
+        }
+        .lesson-journal-entry-head b {color: var(--ux-primary)}
+        .lesson-journal-entry-head .btn {padding: 6px 10px; min-height: 32px; font-size: 12px}
+        .lesson-journal-entry-date {font-size: 12px; color: var(--ux-muted); margin-left: 5px}
+        .lesson-journal-note {margin-top: 8px}
+        .lesson-journal-note dt {font-size: 12px; font-weight: 800; color: var(--ux-muted)}
+        .lesson-journal-note dd {white-space: pre-wrap; overflow-wrap: anywhere; margin: 3px 0 0}
+        .lesson-journal-mark {
+            display: inline-block;
+            width: 7px;
+            height: 7px;
+            margin-left: 3px;
+            border-radius: 50%;
+            background: #0f766e;
+            vertical-align: middle;
+        }
+        body.dark-mode .lesson-journal-mark {background: #5eead4}
+        .lesson-journal-save-error {margin-bottom: 8px; color: #b91c1c; font-size: 13px; font-weight: 700}
+        body.dark-mode .lesson-journal-save-error {color: #fca5a5}
+        @media (max-width: 620px) {
+            .lesson-journal-fields :is(input, textarea) {font-size: 16px}
+            .lesson-journal-entry-date {display: block; margin: 3px 0 0}
+        }
         .class-roster-view .class-roster-table .roster-empty-cell {max-width: none; text-align: left}
         body.dark-mode .class-roster-view {--roster-heading-bg: #0b1220}
         body.dark-mode .class-roster-table .roster-contact-cell,
@@ -1201,7 +1247,31 @@
         <label>Cấu hình Firebase</label><textarea id="firebaseConfigInput" class="mono" placeholder='Đã có cấu hình mặc định thionline2027; chỉ sửa khi đổi Firebase project.'></textarea>
         <div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('firestoreModal')">Đóng</button><button class="btn btn-green" onclick="pushOnlineToFirestore()">Lưu ngay lên Firestore</button><button class="btn btn-blue" onclick="saveFirestoreSettings()">Lưu cấu hình online</button></div>
     </div></div>
-    <div class="modal-overlay" id="editDateModal"><div class="modal"><h2>Sửa ngày buổi học</h2><p class="sub" id="editDateSessionLabel"></p><label>Ngày</label><input id="editDateInput" placeholder="Ví dụ: 24/06/2026" /><div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('editDateModal')">Huỷ</button><button class="btn btn-blue" id="editDateConfirm">Lưu</button></div></div></div>
+    <div class="modal-overlay" id="editDateModal">
+        <div class="modal lesson-journal-dialog" role="dialog" aria-modal="true" aria-labelledby="lessonJournalTitle" aria-describedby="editDateSessionLabel">
+            <h2 id="lessonJournalTitle" tabindex="-1">Nhật ký buổi dạy</h2>
+            <p class="sub" id="editDateSessionLabel"></p>
+            <div id="lessonJournalEditor" hidden>
+                <fieldset class="lesson-journal-fields" id="lessonJournalFields">
+                    <label for="editDateInput">Ngày dạy</label>
+                    <input id="editDateInput" placeholder="dd/mm/yyyy" />
+                    <label for="lessonJournalContent">Nội dung đã dạy</label>
+                    <textarea id="lessonJournalContent" rows="4" maxlength="1500"></textarea>
+                    <label for="lessonJournalHomework">Bài tập về nhà (nếu có)</label>
+                    <textarea id="lessonJournalHomework" rows="3" maxlength="800"></textarea>
+                </fieldset>
+                <p id="lessonJournalSaveError" class="lesson-journal-save-error" role="alert" hidden></p>
+                <div class="modal-actions">
+                    <button class="btn btn-gray" type="button" id="lessonJournalBack" onclick="leaveLessonJournalEditor()">Huỷ</button>
+                    <button class="btn btn-blue" type="button" id="editDateConfirm" onclick="saveLessonJournal()">Lưu</button>
+                </div>
+            </div>
+            <div id="lessonJournalOverview" hidden>
+                <div class="lesson-journal-list" id="lessonJournalEntries"></div>
+                <div class="modal-actions"><button class="btn btn-gray" type="button" onclick="closeModal('editDateModal')">Đóng</button></div>
+            </div>
+        </div>
+    </div>
     <div class="modal-overlay" id="confirmModal"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="confirmDialogTitle" aria-describedby="confirmModalMsg"><h2 id="confirmDialogTitle">Xác nhận xoá</h2><p class="sub" id="confirmModalMsg"></p><div class="modal-actions"><button class="btn btn-gray" onclick="closeModal('confirmModal')">Huỷ</button><button class="btn btn-danger" id="confirmModalConfirm">Xoá</button></div></div></div>
 </div>
 <div class="toast-container" id="toastContainer"></div>
@@ -2270,7 +2340,140 @@ function dragSchedule(ev,className,id){ev.dataTransfer.setData('text/plain',JSON
 function dropSchedule(ev,date){ev.preventDefault();try{const info=JSON.parse(ev.dataTransfer.getData('text/plain'));const cls=data.classes[info.className];const item=cls?.calendarEvents?.find(e=>e.id===info.id);if(item){item.date=date;saveData();showToast('Đã chuyển lịch sang '+date);render()}}catch(e){}}
 function exportScheduleCSV(){let rows=[['Ngày','Bắt đầu','Kết thúc','Lớp','Mã lớp','Tiêu đề','Phòng','Trạng thái','Ghi chú']];filteredCalendarEvents().forEach(e=>rows.push([e.date,e.start||'',e.end||'',e.className,e.classCode||'',e.title,e.room||'',statusLabel(e.status),e.note||'']));const csv='\ufeff'+rows.map(r=>r.map(csvCell).join(',')).join('\n');download(new Blob([csv],{type:'text/csv;charset=utf-8'}),'thoi_khoa_bieu_pro.csv');showToast('Đã xuất thời khóa biểu CSV')}
 function openPaymentModal(className,id){if(!canEditClass(data.classes[className]))return showToast('Vai trò hiện tại không được sửa học phí lớp này','error');paymentClass=className;paymentStudentId=id;const s=data.classes[className].students.find(x=>x.id===id);paymentSub.textContent=s.name+' · '+classTitle(className)+' · '+classCode(className);payTuitionInput.value=s.tuition||0;payPaidInput.value=s.paid||0;payNoteInput.value=s.paymentNote||'';paymentConfirm.onclick=()=>{s.tuition=Number(payTuitionInput.value)||0;s.paid=Number(payPaidInput.value)||0;s.paymentNote=payNoteInput.value.trim();saveData();closeModal('paymentModal');logActivity('Cập nhật học phí',s.name,paymentClass,s.id);showToast('Đã cập nhật học phí');render()};openModal('paymentModal')}
-function openEditDateModal(c,i){editingSessionClass=c;editingSessionIndex=i;editDateSessionLabel.textContent='Buổi B'+(i+1)+' · '+classTitle(c)+' · '+classCode(c);editDateInput.value=data.classes[c].sessionDates[i]||'';editDateConfirm.onclick=()=>{data.classes[editingSessionClass].sessionDates[editingSessionIndex]=editDateInput.value.trim();saveData();closeModal('editDateModal');render()};openModal('editDateModal')}
+let lessonJournalFromOverview=false;
+let lessonJournalSaving=false;
+
+function lessonJournalEntry(cls,index){
+    const entry=cls?.lessonJournal?.['B'+(index+1)];
+    const content=typeof entry?.content==='string'?entry.content.trim():'';
+    const homework=typeof entry?.homework==='string'?entry.homework.trim():'';
+    if(!content&&!homework)return null;
+    return {content,homework,date:typeof entry.date==='string'?entry.date:''};
+}
+
+function showLessonJournalPanel(classKey,title,editing){
+    const dialog=document.getElementById('editDateModal');
+    document.getElementById('lessonJournalTitle').textContent=title;
+    editDateSessionLabel.textContent=classTitle(classKey)+' · '+classCode(classKey);
+    document.getElementById('lessonJournalEditor').hidden=!editing;
+    document.getElementById('lessonJournalOverview').hidden=editing;
+    openModal('editDateModal');
+    dialog.firstElementChild.scrollTop=0;
+    document.getElementById('lessonJournalTitle').focus({preventScroll:true});
+}
+
+function openLessonJournal(classKey){
+    if(lessonJournalSaving)return;
+    const cls=data.classes?.[classKey];
+    if(!canViewClass(cls))return showToast('Thầy/Cô không có quyền xem nhật ký lớp này','warn');
+    editingSessionClass=classKey;
+    editingSessionIndex=-1;
+    lessonJournalFromOverview=false;
+    const count=Number(cls.sessions)||0,mayEdit=canEditClass(cls);
+    const indexes=new Set(Array.from({length:count},(_,index)=>index));
+    for(const key of Object.keys(cls.lessonJournal||{})){
+        if(!/^B[1-9][0-9]*$/.test(key))continue;
+        const index=Number(key.slice(1))-1;
+        if(Number.isSafeInteger(index)&&lessonJournalEntry(cls,index))indexes.add(index);
+    }
+    const entries=[...indexes].sort((a,b)=>a-b).map(index=>{
+        const entry=lessonJournalEntry(cls,index);
+        const date=index<count?(cls.sessionDates?.[index]||''):entry?.date;
+        const buoi='B'+(index+1);
+        const action=mayEdit&&index<count
+            ?`<button type="button" class="btn btn-soft" data-lesson-index="${index}" aria-label="${entry?'Sửa':'Ghi'} nhật ký buổi ${buoi}" onclick="openEditDateModal(editingSessionClass,Number(this.dataset.lessonIndex),true)">${entry?'Chỉnh sửa':'Ghi nội dung'}</button>`
+            :'';
+        const content=entry?.content?`<div class="lesson-journal-note"><dt>Nội dung đã dạy</dt><dd>${esc(entry.content)}</dd></div>`:'';
+        const homework=entry?.homework?`<div class="lesson-journal-note"><dt>Bài tập về nhà</dt><dd>${esc(entry.homework)}</dd></div>`:'';
+        return `<article class="lesson-journal-entry"><div class="lesson-journal-entry-head">
+            <div><b>Buổi ${buoi}</b><span class="lesson-journal-entry-date">${esc(date||'Chưa đặt ngày')}</span></div>${action}
+            </div>${entry?`<dl>${content}${homework}</dl>`:action?'':'<p class="subtext">Chưa ghi nội dung.</p>'}</article>`;
+    });
+    document.getElementById('lessonJournalEntries').innerHTML=entries.join('')||'<p class="subtext">Lớp chưa có buổi học.</p>';
+    showLessonJournalPanel(classKey,'Nhật ký buổi dạy',false);
+}
+
+function openEditDateModal(classKey,index,fromOverview=false){
+    if(lessonJournalSaving)return;
+    const cls=data.classes?.[classKey];
+    if(!canEditClass(cls)||!Number.isInteger(index)||index<0||index>=cls.sessions){
+        return showToast('Thầy/Cô không có quyền chỉnh sửa buổi học này','warn');
+    }
+    editingSessionClass=classKey;
+    editingSessionIndex=index;
+    lessonJournalFromOverview=fromOverview;
+    const entry=lessonJournalEntry(cls,index);
+    editDateInput.value=cls.sessionDates?.[index]||'';
+    document.getElementById('lessonJournalContent').value=entry?.content||'';
+    document.getElementById('lessonJournalHomework').value=entry?.homework||'';
+    document.getElementById('lessonJournalSaveError').hidden=true;
+    document.getElementById('lessonJournalBack').textContent=fromOverview?'Quay lại nhật ký':'Huỷ';
+    showLessonJournalPanel(classKey,'Nhật ký buổi B'+(index+1),true);
+}
+
+function leaveLessonJournalEditor(){
+    if(lessonJournalSaving)return;
+    if(lessonJournalFromOverview&&canViewClass(data.classes?.[editingSessionClass]))openLessonJournal(editingSessionClass);
+    else closeModal('editDateModal');
+}
+
+async function saveLessonJournal(){
+    if(lessonJournalSaving)return;
+    const classKey=editingSessionClass,index=editingSessionIndex,cls=data.classes?.[classKey];
+    if(!canEditClass(cls)||!Number.isInteger(index)||index<0||index>=cls.sessions){
+        return showToast('Buổi học hoặc quyền chỉnh sửa đã thay đổi','warn');
+    }
+    const errorBox=document.getElementById('lessonJournalSaveError');
+    const errorText=message=>{errorBox.textContent=message;errorBox.hidden=false};
+    if(!firestoreReady||!firebaseUser||firebaseUser.isAnonymous){
+        return errorText('Cần kết nối Firestore và đăng nhập để lưu nhật ký.');
+    }
+    const contentInput=document.getElementById('lessonJournalContent');
+    const homeworkInput=document.getElementById('lessonJournalHomework');
+    const date=editDateInput.value.trim(),content=contentInput.value.trim(),homework=homeworkInput.value.trim();
+    if(content.length>contentInput.maxLength||homework.length>homeworkInput.maxLength){
+        return errorText('Nội dung tối đa 1.500 ký tự và bài tập tối đa 800 ký tự.');
+    }
+    const before=lessonJournalEntry(cls,index);
+    const changed=date!==(cls.sessionDates?.[index]||'')||content!==(before?.content||'')||homework!==(before?.homework||'');
+    if(!changed&&!syncDirty&&!syncSaveInFlight){leaveLessonJournalEditor();return}
+    errorBox.hidden=true;
+    lessonJournalSaving=true;
+    const fields=document.getElementById('lessonJournalFields');
+    const back=document.getElementById('lessonJournalBack');
+    fields.disabled=true;
+    back.disabled=true;
+    editDateConfirm.disabled=true;
+    editDateConfirm.textContent='Đang lưu…';
+    let saved=false;
+    try{
+        if(changed){
+            cls.sessionDates[index]=date;
+            const key='B'+(index+1),journal={...(cls.lessonJournal||{})};
+            if(content||homework)journal[key]={date,content,homework};
+            else delete journal[key];
+            if(Object.keys(journal).length)cls.lessonJournal=journal;
+            else delete cls.lessonJournal;
+            saveData();
+        }
+        clearTimeout(firestoreSaveTimer);
+        await syncAwaitConfirmedSave();
+        saved=true;
+    }catch(error){
+        errorText('Chưa lưu được nhật ký. '+syncFriendlyFirestoreError(error));
+    }finally{
+        lessonJournalSaving=false;
+        fields.disabled=false;
+        back.disabled=false;
+        editDateConfirm.disabled=false;
+        editDateConfirm.textContent='Lưu';
+    }
+    if(saved){
+        if(document.getElementById('editDateModal').classList.contains('active'))leaveLessonJournalEditor();
+        render();
+        showToast('Đã lưu nhật ký buổi B'+(index+1));
+    }
+}
 function confirmDeleteClass(n){
     if(!canDeleteClass(data.classes[n]))return showToast('Chỉ giáo viên tạo lớp ẩn danh mới được xoá lớp này','error');
     confirmModalMsg.textContent='Xoá lớp "'+classTitle(n)+'" (mã '+classCode(n)+') và toàn bộ dữ liệu?';
@@ -2487,7 +2690,25 @@ function download(blob,name){const url=URL.createObjectURL(blob),a=document.crea
 function toFirestoreCollectionsSnapshot(){normalize();const centerId=getFirestoreCenterId();const classes=[];const students=[];const calendarEvents=[];const attendance=[];for(const [classKey,cls] of Object.entries(data.classes)){classes.push({id:cls.id,code:cls.code,classKey,centerId,className:cls.name,teacherId:cls.teacherId||getActiveUserId(),teacherName:cls.teacherName||'',teacherEmail:cls.teacherEmail||'',sessions:cls.sessions,sessionDates:cls.sessionDates,schedule:cls.schedule,defaultFee:cls.defaultFee,feePerSession:cls.feePerSession,pricingSnapshot:cls.pricingSnapshot||null,tuitionOverride:cls.tuitionOverride||null,tuitionOverrideHistory:cls.tuitionOverrideHistory||[],courseNo:cls.courseNo,courseStatus:cls.courseStatus,lineageId:cls.lineageId,previousClassId:cls.previousClassId,nextClassId:cls.nextClassId,createdAt:cls.createdAt,updatedAt:cls.updatedAt});for(const s of cls.students){students.push({id:s.firestoreId,centerId,classId:cls.id,teacherId:s.teacherId||cls.teacherId||getActiveUserId(),name:s.name,grade:s.grade,school:s.school,phone:s.phone,parentPhone:s.parentPhone,status:s.status,tuition:s.tuition,paid:s.paid,paymentNote:s.paymentNote,note:s.note,createdAt:s.createdAt,updatedAt:s.updatedAt});attendance.push({id:'att_'+s.firestoreId,centerId,classId:cls.id,studentId:s.firestoreId,attendance:s.attendance,updatedAt:new Date().toISOString()})}for(const ev of cls.calendarEvents||[]){calendarEvents.push({...ev,centerId,classKey,classId:cls.id,className:cls.name,classCode:cls.code})}}return {center:{id:centerId,name:'Kiên Năng',schemaVersion:7.0,updatedBy:getActiveUserId()},classes,students,calendarEvents,attendance}}
 function exportFirestoreSchemaJSON(){if(!requireSuperAdminAction('sao lưu schema Firestore'))return;const blob=new Blob([JSON.stringify(toFirestoreCollectionsSnapshot(),null,2)],{type:'application/json'});download(blob,'firestore_schema_kien_nang_'+new Date().toISOString().slice(0,10)+'.json');showToast('Đã xuất JSON theo schema Firestore')}
 function importData(){if(!requireSuperAdminAction('phục hồi dữ liệu'))return;fileInput.click()}
-function mergeImportedClasses(importedClasses){const merged={...(data.classes||{})};for(const [key,cls] of Object.entries(importedClasses||{})){const targetKey=cls?.id||key;merged[targetKey]={...(merged[targetKey]||{}),...cls,students:[...((merged[targetKey]||{}).students||[])]};const currentStudents=merged[targetKey].students||[];const byKey=new Map(currentStudents.map(st=>[String(st.firestoreId||st.id||st.name),st]));for(const st of (cls.students||[])){const k=String(st.firestoreId||st.id||st.name);if(byKey.has(k))Object.assign(byKey.get(k),st);else currentStudents.push(st)}merged[targetKey].students=currentStudents}return merged}
+function mergeImportedClasses(importedClasses){
+    const merged={...(data.classes||{})};
+    for(const [key,cls] of Object.entries(importedClasses||{})){
+        const targetKey=cls?.id||key,previous=merged[targetKey]||{};
+        const students=[...(previous.students||[])];
+        const target={...previous,...cls,students};
+        if(previous.lessonJournal||cls.lessonJournal){
+            target.lessonJournal={...(previous.lessonJournal||{}),...(cls.lessonJournal||{})};
+        }
+        const byKey=new Map(students.map(st=>[String(st.firestoreId||st.id||st.name),st]));
+        for(const st of cls.students||[]){
+            const studentKey=String(st.firestoreId||st.id||st.name);
+            if(byKey.has(studentKey))Object.assign(byKey.get(studentKey),st);
+            else students.push(st);
+        }
+        merged[targetKey]=target;
+    }
+    return merged;
+}
 function extractImportedData(json){if(json?.backupType==='kien-nang-full-backup'&&json?.data?.classes)return json.data;if(json?.classes)return json;throw new Error('File không đúng cấu trúc sao lưu Kiên Năng')}
 function handleImport(e){const file=e.target.files[0];if(!file)return;const r=new FileReader();r.onload=ev=>{try{if(!requireSuperAdminAction('phục hồi dữ liệu'))return;const imported=extractImportedData(JSON.parse(ev.target.result));const mode=document.getElementById('restoreModeInput')?.value||'replace';const oldCount=Object.keys(data.classes||{}).length;const newCount=Object.keys(imported.classes||{}).length;if(!newCount)throw new Error('File không có lớp học nào');const msg=mode==='replace'?`Sắp GHI ĐÈ toàn bộ ${oldCount} lớp hiện tại bằng ${newCount} lớp trong file. Tiếp tục?`:`Sắp GỘP ${newCount} lớp từ file vào dữ liệu hiện tại. Tiếp tục?`;if(!confirm(msg))return;exportJSON();if(mode==='merge'){data={...(data||{}),classes:mergeImportedClasses(imported.classes),meta:{...(data.meta||{}),restoredAt:new Date().toISOString(),restoreMode:'merge'}}}else{data=imported;data.meta={...(data.meta||{}),restoredAt:new Date().toISOString(),restoreMode:'replace'}}normalize();saveData();closeModal('backupRestoreModal');showToast('Đã phục hồi dữ liệu và lưu lên Firestore online');render()}catch(err){showToast('Lỗi phục hồi file: '+err.message,'error')}};r.readAsText(file);e.target.value=''}function printCurrent(){window.print()}
 
@@ -5434,10 +5655,11 @@ renderDetailView=function(className){
     let header='<th class="col-name roster-name-cell" scope="col">Họ tên</th><th class="roster-contact-cell" scope="col">Liên hệ</th>';
     for(let i=1;i<=cls.sessions;i++){
         const d=cls.sessionDates[i-1]||'';
-        header+=`<th class="roster-session-cell" scope="col"><span>B${i}</span> ${mayEdit?`<button class="edit-date-btn" onclick="openEditDateModal('${classArg}',${i-1})">✏️</button>`:''}${d?`<span class="session-date">${esc(d)}</span>`:''}${mayEdit?`<div class="attendance-session-tools"><button class="attendance-mini-btn" title="Chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',true)">✓ Tất cả</button><button class="attendance-mini-btn clear" title="Bỏ chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',false)">○ Bỏ</button></div>`:''}</th>`;
+        const hasJournal=!!lessonJournalEntry(cls,i-1);
+        header+=`<th class="roster-session-cell" scope="col"><span>B${i}</span>${hasJournal?'<span class="lesson-journal-mark" role="img" aria-label="Đã ghi nhật ký" title="Đã ghi nhật ký"></span>':''} ${mayEdit?`<button type="button" class="edit-date-btn" aria-haspopup="dialog" aria-label="Nhật ký buổi B${i}" title="Nhật ký buổi B${i}" onclick="openEditDateModal('${classArg}',${i-1})">✏️</button>`:''}${d?`<span class="session-date">${esc(d)}</span>`:''}${mayEdit?`<div class="attendance-session-tools"><button class="attendance-mini-btn" title="Chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',true)">✓ Tất cả</button><button class="attendance-mini-btn clear" title="Bỏ chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',false)">○ Bỏ</button></div>`:''}</th>`;
     }
     header+='<th scope="col">Phải đóng</th><th class="roster-actions-heading" scope="col">Thao tác</th>';
-    mainContent.innerHTML=`<div class="detail-view attendance-clean-view class-roster-view" data-class-key="${classArg}"><div class="detail-header"><div><h2>📘 ${esc(cls.name||className)} <span class="class-code">Mã: ${esc(cls.code||className)}</span><span class="course-chip ${cls.courseStatus==='completed'?'old':'current'}">${courseLabel(cls)}</span>${infoClass.manualOverride?'<span class="tuition-custom-chip">Học phí đặt riêng</span>':''}${privateClassChip(cls)}<small>${cls.students.length} học sinh · ${cls.sessions} buổi · ${esc(cls.schedule||'Chưa có lịch học')} · Mức ${money(infoClass.rate)}/buổi (${infoClass.manualOverride?'quản trị đặt riêng':(infoClass.locked?'đã chốt theo '+infoClass.classSize+' HS':'tạm tính theo '+infoClass.currentClassSize+' HS')})</small></h2></div><div class="actions" style="border:none;padding:0"><button class="btn btn-gray" onclick="goBack()">← Quay lại</button>${mayEdit?`<button class="btn btn-green" onclick="openAddStudentModal('${classArg}')">➕ Thêm HS</button><button class="btn btn-blue" onclick="openBatchPaymentModal('${classArg}')">💵 Nhập tiền cả lớp</button>${isAdmin()?`<button class="btn btn-blue tuition-admin-btn" onclick="openClassTuitionModal('${classArg}')">💵 Sửa học phí</button>`:''}<button class="btn btn-warn" onclick="openCreateClassModal('${classArg}')">✏️ Sửa lớp</button><button class="btn btn-blue" onclick="openNewCourseModal('${classArg}')">🔁 Tạo đợt mới</button>${canDeleteClass(cls)?`<button class="btn btn-danger" onclick="confirmDeleteClass('${classArg}')">🗑️ Xoá lớp</button>`:''}`:''}</div></div>${getAbsentSummaryHtml(cls).replace('absent-box','attendance-summary-bar')}<div class="roster-tools"><div class="roster-search"><input type="search" aria-label="Tìm học sinh trong lớp" placeholder="Tìm tên hoặc số điện thoại" autocomplete="off" value="${esc(search)}" oninput="if(!event.isComposing)filterAttendanceRoster(this)" oncompositionend="filterAttendanceRoster(this)" /></div><span class="roster-count" role="status">${roster.countLabel}</span></div><div class="table-scroll class-roster-scroll" tabindex="0" role="region" aria-label="Bảng điểm danh và học phí"><table class="data-table attendance-table class-roster-table"><thead><tr>${header}</tr></thead><tbody>${roster.html}</tbody></table></div></div>`;
+    mainContent.innerHTML=`<div class="detail-view attendance-clean-view class-roster-view" data-class-key="${classArg}"><div class="detail-header"><div><h2>📘 ${esc(cls.name||className)} <span class="class-code">Mã: ${esc(cls.code||className)}</span><span class="course-chip ${cls.courseStatus==='completed'?'old':'current'}">${courseLabel(cls)}</span>${infoClass.manualOverride?'<span class="tuition-custom-chip">Học phí đặt riêng</span>':''}${privateClassChip(cls)}<small>${cls.students.length} học sinh · ${cls.sessions} buổi · ${esc(cls.schedule||'Chưa có lịch học')} · Mức ${money(infoClass.rate)}/buổi (${infoClass.manualOverride?'quản trị đặt riêng':(infoClass.locked?'đã chốt theo '+infoClass.classSize+' HS':'tạm tính theo '+infoClass.currentClassSize+' HS')})</small></h2></div><div class="actions" style="border:none;padding:0"><button class="btn btn-gray" onclick="goBack()">← Quay lại</button><button class="btn btn-soft" type="button" aria-haspopup="dialog" onclick="openLessonJournal('${classArg}')">Nhật ký buổi dạy</button>${mayEdit?`<button class="btn btn-green" onclick="openAddStudentModal('${classArg}')">➕ Thêm HS</button><button class="btn btn-blue" onclick="openBatchPaymentModal('${classArg}')">💵 Nhập tiền cả lớp</button>${isAdmin()?`<button class="btn btn-blue tuition-admin-btn" onclick="openClassTuitionModal('${classArg}')">💵 Sửa học phí</button>`:''}<button class="btn btn-warn" onclick="openCreateClassModal('${classArg}')">✏️ Sửa lớp</button><button class="btn btn-blue" onclick="openNewCourseModal('${classArg}')">🔁 Tạo đợt mới</button>${canDeleteClass(cls)?`<button class="btn btn-danger" onclick="confirmDeleteClass('${classArg}')">🗑️ Xoá lớp</button>`:''}`:''}</div></div>${getAbsentSummaryHtml(cls).replace('absent-box','attendance-summary-bar')}<div class="roster-tools"><div class="roster-search"><input type="search" aria-label="Tìm học sinh trong lớp" placeholder="Tìm tên hoặc số điện thoại" autocomplete="off" value="${esc(search)}" oninput="if(!event.isComposing)filterAttendanceRoster(this)" oncompositionend="filterAttendanceRoster(this)" /></div><span class="roster-count" role="status">${roster.countLabel}</span></div><div class="table-scroll class-roster-scroll" tabindex="0" role="region" aria-label="Bảng điểm danh và học phí"><table class="data-table attendance-table class-roster-table"><thead><tr>${header}</tr></thead><tbody>${roster.html}</tbody></table></div></div>`;
     const view=mainContent.querySelector('.class-roster-view');
     const newScroll=view.querySelector('.class-roster-scroll');
     if(previousScroll){
