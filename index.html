@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quản lý lớp học - Kiên Năng </title>
+    <title>Kiên Năng v19.7 · Quản lý lớp học</title>
     <style>
         *{margin:0;padding:0;box-sizing:border-box}
         body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:#f4f7fc;color:#1e293b;padding:24px;min-height:100vh}.app{max-width:1500px;margin:0 auto}
@@ -237,7 +237,7 @@
         .ux71-side{display:grid;gap:14px}.ux71-panel{background:var(--ux-card,#fff);border:1px solid var(--ux-line,#e2e8f0);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(15,23,42,.07)}.ux71-panel h3{color:var(--ux-primary,#0b3b5c);margin-bottom:10px}.ux71-note{border-radius:14px;padding:11px 12px;margin:8px 0;font-weight:850;line-height:1.45;background:#f8fafc;border:1px solid #eef2f7;color:#334155}.ux71-note.warn{background:#fff7ed;border-color:#fed7aa;color:#9a3412}.ux71-note.ok{background:#ecfdf5;border-color:#bbf7d0;color:#166534}
         .ux71-compact-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.ux71-compact-actions .btn{border-radius:999px}
         body.ux71-clean .ux65-dashboard,body.ux71-clean .today-card,body.ux71-clean .ux61-health,body.ux71-clean .v60-grid,body.ux71-clean .crm-grid{display:none!important}
-        body.ux71-clean.role-teacher .ux65-nav button:nth-child(5),body.ux71-clean.role-teacher .ux65-nav button:nth-child(6){display:none!important}
+        body.ux71-clean.role-teacher:not(.workspace-layout) .ux65-nav button:nth-child(5),body.ux71-clean.role-teacher:not(.workspace-layout) .ux65-nav button:nth-child(6){display:none!important}
         body.ux71-clean.role-teacher .ux70-bottom-nav button:nth-child(3),body.ux71-clean.role-teacher .ux70-bottom-nav button:nth-child(5){display:none!important}
         body.ux71-clean.role-teacher .fab-menu button:nth-child(3){display:none!important}
         body.dark-mode .ux71-panel{background:#111827;border-color:#263244;color:#e5e7eb}body.dark-mode .ux71-note{background:#0b1220;border-color:#263244;color:#cbd5e1}
@@ -996,35 +996,285 @@
             .class-roster-view .class-roster-table .roster-name-cell,
             .class-roster-view .class-roster-table thead th {position: static; box-shadow: none}
         }
+        /* Bố cục trang làm việc và điểm danh theo buổi v19.7. */
+        .workspace-layout {
+            --work-bg: #f3f6fa;
+            --work-card: #fff;
+            --work-soft: #f1f5fa;
+            --work-line: #dbe4ee;
+            --work-text: #172a40;
+            --work-muted: #52667b;
+            --work-primary: #163b5b;
+            --work-accent: #fff;
+            --work-ring: #2874b2;
+            --work-green-bg: #e7f5ef;
+            --work-green: #176249;
+            --work-red-bg: #fcecea;
+            --work-red: #98382f;
+            --work-warn-bg: #fff4de;
+            --work-warn: #784d16;
+            background: var(--work-bg) !important;
+        }
+        .workspace-layout.dark-mode {
+            --work-bg: #0e1725;
+            --work-card: #162233;
+            --work-soft: #1c2c40;
+            --work-line: #31445a;
+            --work-text: #e4edf6;
+            --work-muted: #aec0d3;
+            --work-primary: #bfddf5;
+            --work-accent: #122337;
+            --work-ring: #80baf1;
+            --work-green-bg: #183e34;
+            --work-green: #a8e1c5;
+            --work-red-bg: #4b282a;
+            --work-red: #ffc1b9;
+            --work-warn-bg: #47381f;
+            --work-warn: #f7d699;
+        }
+        .workspace-layout [hidden] {display:none!important}
+        .workspace-layout :is(button, summary, a):focus-visible {outline:2px solid var(--work-ring);outline-offset:2px}
+        .workspace-layout .app {padding-top:0;min-width:0}
+        .workspace-layout .header,
+        .workspace-layout.ux65-ready .header {
+            gap:8px 16px;min-height:58px;margin-bottom:16px;padding:8px 14px;border-radius:12px;
+            background:var(--work-card)!important;color:var(--work-text);
+            border:1px solid var(--work-line)!important;box-shadow:none!important;
+        }
+        .workspace-layout .header h1 {font-size:18px;font-weight:780;letter-spacing:0;color:var(--work-text)}
+        .workspace-title-mobile {display:none}
+        .workspace-layout .header-actions {gap:6px}
+        .workspace-layout .header-actions button,
+        .workspace-layout .header-actions .sync-badge {
+            min-height:38px;padding:5px 10px;border-radius:8px;border:1px solid var(--work-line)!important;
+            background:var(--work-card)!important;color:var(--work-text)!important;box-shadow:none;
+        }
+        .workspace-layout .header-actions button:hover {background:var(--work-soft)!important}
+        .workspace-layout .account-badge .avatar {background:var(--work-primary);color:var(--work-accent);width:25px;height:25px}
+        .workspace-layout #syncBadge {display:none}
+        .workspace-layout.role-superadmin #syncBadge {display:inline-flex}
+        .workspace-layout.ux65-ready .tabs,
+        .workspace-layout.ux65-ready #uxTopbar,
+        .workspace-layout.ux65-ready .ux65-side-foot {display:none!important}
+        .workspace-layout .toolbar {margin-bottom:12px;align-items:stretch}
+        .workspace-layout .admin-search-wrap {width:min(100%, 36rem)}
+        .workspace-layout .toolbar .search {min-width:0;width:100%;box-shadow:none!important}
+        .workspace-layout .ux65-sidebar {
+            border-radius:12px;box-shadow:none;background:var(--work-card);border-color:var(--work-line);
+        }
+        .workspace-layout .ux65-brand {background:var(--work-primary);color:var(--work-accent);padding:18px 15px}
+        .workspace-layout .ux65-brand b {font-size:19px}
+        .workspace-layout .ux65-nav {padding:11px 9px;gap:3px}
+        .workspace-layout .ux65-nav button {min-height:40px;border-radius:8px;font-weight:680;color:var(--work-text)}
+        .workspace-layout .ux65-nav button:hover {background:var(--work-soft)}
+        .workspace-layout .ux65-nav button.active {background:var(--work-primary);color:var(--work-accent)}
+        .workspace-layout.role-student .ux65-nav .teacher-main,
+        .workspace-layout.role-student .ux65-action-menu .teacher-main {display:none!important}
+        .workspace-layout .ux65-action-menu,
+        .workspace-layout .ux65-noti-panel {top:76px;max-height:70vh;overflow:auto;border-radius:12px}
+        .workspace-layout .ux65-action-menu button {min-height:38px;border-radius:8px}
+        .workspace-layout .workspace-tools-separator {border:0;border-top:1px solid var(--work-line);margin:7px 0}
+        .workspace-layout .stats-grid {margin-bottom:15px}
+        .workspace-layout .stat-card {background:var(--work-card)!important;box-shadow:none!important;border-radius:10px}
+        .workspace-layout .stat-card .num:not(.money):not(.debt) {color:var(--work-primary)}
+        .workspace-layout .class-card.pro {
+            border-radius:12px;box-shadow:none!important;border-color:var(--work-line)!important;
+        }
+        .workspace-layout #uxFab {display:none}
+        .workspace-layout .work-button {
+            display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;
+            background:var(--work-card);color:var(--work-text);border:1px solid var(--work-line);
+            border-radius:8px;padding:7px 12px;font:inherit;font-size:13px;font-weight:700;
+            line-height:1.25;text-decoration:none;cursor:pointer;text-align:center;
+        }
+        .workspace-layout .work-button:hover {background:var(--work-soft)}
+        .workspace-layout .work-button-primary {
+            background:var(--work-primary);border-color:var(--work-primary);color:var(--work-accent);
+        }
+        .workspace-layout .work-button-primary:hover {filter:brightness(1.13);background:var(--work-primary)}
+        .workspace-layout .work-button:disabled {opacity:.48;cursor:default}
+        .work-tag {
+            display:inline-flex;align-items:center;max-width:100%;border-radius:6px;padding:4px 8px;
+            background:var(--work-soft);color:var(--work-muted);font-size:12px;font-weight:680;line-height:1.25;
+        }
+        .work-tag.done {background:var(--work-green-bg);color:var(--work-green)}
+        .work-tag.pending {background:var(--work-warn-bg);color:var(--work-warn)}
+        #todayWorkspace {margin-bottom:16px}
+        .today-workspace-head {display:flex;align-items:center;justify-content:space-between;gap:8px 16px;margin-bottom:10px}
+        .today-workspace-head h2 {color:var(--work-text);font-size:clamp(22px, 2.3vw, 30px);font-weight:790}
+        .today-workspace-actions {display:flex;gap:6px;flex-wrap:wrap}
+        .today-schedule-card {border:1px solid var(--work-line);background:var(--work-card);border-radius:12px}
+        .today-schedule-heading {padding:13px 15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 12px}
+        .today-schedule-heading h3 {color:var(--work-text);font-size:16px}
+        .today-schedule-summary {display:flex;flex-wrap:wrap;gap:5px}
+        .today-schedule-row {
+            display:grid;grid-template-columns:minmax(92px,auto) minmax(0,1fr) auto;gap:9px 16px;
+            align-items:center;padding:10px 15px;border-top:1px solid var(--work-line);
+        }
+        .today-schedule-time {color:var(--work-primary);font-variant-numeric:tabular-nums;font-size:13px;font-weight:750}
+        .today-schedule-name {min-width:0;color:var(--work-text);overflow-wrap:anywhere}
+        .today-schedule-meta {display:flex;align-items:center;flex-wrap:wrap;gap:4px 9px;margin-top:4px;font-size:12px;color:var(--work-muted)}
+        .today-schedule-actions {display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end}
+        .today-absence-history {border-top:1px solid var(--work-line);padding:0 15px;color:var(--work-text)}
+        .today-absence-history summary {cursor:pointer;padding:10px 0;font-size:13px;font-weight:700}
+        .today-absence-history [data-absence-list] {margin-bottom:10px}
+        .today-absence-history:not([open]) [data-absence-list] {margin:0}
+        .workspace-layout .class-roster-view.detail-view {
+            padding:16px!important;border-radius:12px!important;background:var(--work-card)!important;
+            border:1px solid var(--work-line)!important;box-shadow:none!important;backdrop-filter:none;
+        }
+        .workspace-layout .class-roster-view .detail-header {display:block;margin:0 0 12px;border:0;padding:0}
+        .class-roster-back {background:none;border:0;border-radius:5px;min-height:30px;padding:0 3px 0 0;font:inherit;font-size:13px;color:var(--work-primary);font-weight:700;cursor:pointer}
+        .class-roster-heading {display:flex;justify-content:space-between;align-items:center;gap:8px 12px;flex-wrap:wrap;margin:6px 0 4px}
+        .workspace-layout .class-roster-heading h2 {margin:0;font-size:clamp(20px,2vw,28px);color:var(--work-text);overflow-wrap:anywhere}
+        .class-roster-meta {display:flex;align-items:center;flex-wrap:wrap;gap:5px 10px;color:var(--work-muted);font-size:13px;line-height:1.45}
+        .class-roster-meta .class-code,
+        .class-roster-meta .course-chip {margin:0}
+        .class-roster-summary {color:var(--work-muted)}
+        .class-roster-actions {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+        .class-tools {position:relative}
+        .class-tools summary {list-style:none}
+        .class-tools summary::-webkit-details-marker {display:none}
+        .class-tools summary::after {content:'▾';margin-left:2px}
+        .class-tools[open] summary::after {content:'▴'}
+        .class-tools-popup {
+            position:absolute;top:calc(100% + 5px);right:0;z-index:15;display:grid;gap:2px;
+            width:min(238px, 82vw);padding:5px;background:var(--work-card);border:1px solid var(--work-line);
+            border-radius:9px;box-shadow:0 10px 27px rgba(23,42,64,.15);
+        }
+        .class-tools-popup .work-button {width:100%;justify-content:flex-start;text-align:left;border-color:transparent}
+        .class-tools-popup .danger {border-top:1px solid var(--work-line);color:var(--work-red)}
+        .class-roster-mode {display:flex;gap:4px;width:max-content;max-width:100%;padding:3px;background:var(--work-soft);border:1px solid var(--work-line);border-radius:9px}
+        .workspace-layout .class-roster-mode .work-button {background:transparent;border-color:transparent;min-height:35px}
+        .workspace-layout .class-roster-mode .work-button[aria-pressed="true"] {background:var(--work-card);border-color:var(--work-line);color:var(--work-primary)}
+        .class-roster-mode-label {font-size:13px;color:var(--work-muted)}
+        .workspace-layout .class-roster-view .roster-tools {margin:10px 0}
+        .workspace-layout .class-roster-view .attendance-summary-bar {margin:8px 0}
+        .workspace-layout .class-roster-view .edit-date-btn {min-width:32px;min-height:30px;font-size:14px}
+        .workspace-layout .class-roster-view .roster-student-controls {display:flex;gap:3px 6px;align-items:center;flex-wrap:wrap}
+        .roster-student-controls .roster-action-link {
+            background:none;border:1px solid transparent;border-radius:6px;min-height:31px;padding:3px 2px;
+            color:var(--work-primary);font:inherit;font-size:12px;font-weight:720;text-align:left;cursor:pointer;
+        }
+        .roster-student-controls .roster-action-link:hover {background:var(--work-soft)}
+        .roster-session-head {
+            display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:7px 12px;
+            padding:10px 12px;margin-top:9px;border:1px solid var(--work-line);border-radius:9px;background:var(--work-soft);
+        }
+        .roster-session-field {display:grid;gap:4px;min-width:0;flex:1 0 min(100%, 185px);max-width:270px}
+        .roster-session-field label {font-size:12px;font-weight:700;color:var(--work-muted)}
+        .roster-session-field select {
+            min-width:0;width:100%;min-height:44px;padding:5px 28px 5px 9px;border:1px solid var(--work-line);
+            border-radius:8px;background:var(--work-card);color:var(--work-text);font:inherit;font-weight:680;
+        }
+        .roster-session-tools {display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+        .roster-session-tools .work-button {min-height:44px}
+        .session-roster-header {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px 12px}
+        .session-roster-header .roster-tools {display:flex;gap:3px 8px;min-width:0}
+        .session-roster-header .roster-search {flex:1 1 10rem}
+        .session-roster-list {list-style:none;margin:0;padding:0;border:1px solid var(--work-line);border-radius:9px}
+        .session-roster-row {
+            display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px;align-items:center;
+            padding:7px 12px;min-height:63px;color:var(--work-text);
+        }
+        .session-roster-row + .session-roster-row {border-top:1px solid var(--work-line)}
+        .session-roster-name {font-size:14px;font-weight:760;line-height:1.35;overflow-wrap:anywhere}
+        .session-roster-meta {color:var(--work-muted);font-size:11px;line-height:1.35;overflow-wrap:anywhere}
+        .session-roster-controls {display:flex;gap:4px}
+        .session-roster-controls .work-button {min-height:44px;white-space:nowrap;padding-inline:8px}
+        .session-roster-controls .is-present[aria-pressed="true"] {background:var(--work-green-bg);color:var(--work-green);border-color:currentColor}
+        .session-roster-controls .is-absent[aria-pressed="true"] {background:var(--work-red-bg);color:var(--work-red);border-color:currentColor}
+        .session-roster-readonly {font-size:12px;font-weight:670;color:var(--work-muted);text-align:right}
+        .session-roster-empty {padding:15px;color:var(--work-muted);font-size:13px}
+        .session-print-state {display:none}
+        .lesson-journal-entry-status {margin-left:6px;font-size:11px}
+        .lesson-journal-entry details {margin-top:6px;color:var(--work-text)}
+        .lesson-journal-entry details summary {cursor:pointer;font-size:13px;font-weight:700;color:var(--work-primary)}
+        @media(max-width:1100px) {
+            .workspace-layout .ux65-sidebar {z-index:1050}
+            .workspace-layout .ux65-sidebar-backdrop {z-index:1040}
+        }
+        @media(max-width:768px) {
+            .workspace-layout.ux65-ready {padding-inline:8px}
+            .workspace-layout.ux70-ready {padding-bottom:calc(72px + env(safe-area-inset-bottom,0px))}
+            .workspace-layout .header,
+            .workspace-layout.ux65-ready .header {min-height:53px;padding:5px 8px;margin-bottom:8px;gap:4px 6px;justify-content:space-between;flex-wrap:nowrap}
+            .workspace-layout .header h1 {font-size:17px}
+            .workspace-title-desktop {display:none}
+            .workspace-title-mobile {display:inline}
+            .workspace-layout .header-actions {gap:3px}
+            .workspace-layout .header-actions button {min-height:42px;padding:5px 7px;font-size:12px}
+            .workspace-layout #ux65MenuBtn,
+            .workspace-layout #accountText,
+            .workspace-layout.role-superadmin #syncBadge {display:none}
+            .workspace-layout .ux65-action-menu,
+            .workspace-layout .ux65-noti-panel {top:65px;right:8px}
+            .workspace-layout .ux70-bottom-nav {
+                left:0;right:0;bottom:0;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;
+                padding:3px 5px calc(3px + env(safe-area-inset-bottom,0px));border-radius:0;
+                background:var(--work-card);border:0;border-top:1px solid var(--work-line);box-shadow:0 -3px 14px rgba(23,42,64,.06);
+            }
+            .workspace-layout.ux71-clean .ux70-bottom-nav button[data-workspace-nav] {
+                display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+                border-radius:7px;min-height:47px;padding:2px 0;color:var(--work-text);font-size:11px;font-weight:720;
+            }
+            .workspace-layout .ux70-bottom-nav button[data-workspace-nav].active {background:var(--work-soft);color:var(--work-primary)}
+            .workspace-layout .ux70-bottom-nav button span {font-size:15px;line-height:1}
+            .today-workspace-head {margin:8px 0}
+            .today-workspace-head h2 {font-size:21px}
+            .today-workspace-actions .work-button {min-height:39px;padding-inline:8px;font-size:12px}
+            .today-schedule-row {grid-template-columns:minmax(0,1fr) auto;padding:9px 10px;gap:3px 7px}
+            .today-schedule-time {grid-column:1/-1;font-size:12px}
+            .today-schedule-heading {padding:10px}
+            .today-schedule-actions .work-button {min-height:42px;padding-inline:7px;font-size:12px}
+            .today-schedule-actions {max-width:135px}
+            .workspace-layout .class-roster-view.detail-view {padding:9px!important}
+            .workspace-layout .class-roster-view .detail-header {margin-bottom:8px}
+            .class-roster-heading {margin:4px 0 3px}
+            .class-roster-meta {font-size:12px;gap:4px 6px}
+            .class-roster-actions .work-button {min-height:42px;padding-inline:8px;font-size:12px}
+            .class-roster-actions .class-add-student {font-size:12px}
+            .class-roster-actions {margin-top:5px}
+            .class-tools-popup {right:auto;left:0}
+            .roster-session-head {padding:7px 8px;gap:6px;margin-top:6px}
+            .roster-session-field {flex:1 1 125px}
+            .roster-session-field select {font-size:16px}
+            .roster-session-tools .work-button {padding-inline:7px;font-size:12px}
+            .roster-session-tools {gap:4px}
+            .session-roster-header {gap:0 6px;margin-bottom:5px}
+            .session-roster-header .roster-tools {display:block}
+            .session-roster-header .roster-count {display:block;margin-top:3px}
+            .workspace-layout .session-roster-header .roster-tools {margin:6px 0 3px}
+            .session-roster-row {gap:4px 6px;padding:5px 7px}
+            .roster-student-controls .roster-action-link {min-height:32px}
+            .session-roster-controls .work-button {padding-inline:6px;font-size:12px;min-width:44px}
+        }
+        @media(max-width:360px) {
+            .workspace-layout .header h1 {font-size:15px}
+            .class-roster-actions .work-button {padding-inline:6px}
+        }
+        @media print {
+            .workspace-layout.ux65-ready,.workspace-layout.ux70-ready {background:#fff!important;padding:0!important}
+            .workspace-layout :is(.ux65-sidebar,.ux70-bottom-nav,.class-roster-back,.class-roster-actions,.class-roster-mode,.roster-session-tools,.work-button,.roster-action-link) {display:none!important}
+            .workspace-layout .class-roster-view.detail-view {padding:0!important;border:0!important}
+            .session-print-state {display:inline;font-size:12px}
+        }
     </style>
 </head>
-<body>
+<body class="workspace-layout ux71-clean">
 <div class="app" id="app">
     <header class="header">
-        <h1>📚 Quản lý lớp học <small>Học thêm – Luyện thi Kiên Năng </small></h1>
+        <h1><span class="workspace-title-desktop">Quản lý lớp học</span><span class="workspace-title-mobile">Kiên Năng</span></h1>
         <div class="header-actions">
-            <button class="btn-primary" onclick="openCreateClassModal()">➕ Tạo lớp</button>
-            <button class="teacher-secondary" onclick="downloadStudentTemplate()">⬇️ Mẫu HS Excel</button>
-            <button class="teacher-main" onclick="openImportStudentsModal()">📥 Nhập HS Excel</button>
-            <button class="superadmin-only" onclick="openBackupRestoreModal()">🛡️ Sao lưu/Phục hồi</button>
-            <button class="admin-only" onclick="openActivityLogModal()">🧾 Nhật ký</button>
-            <button class="superadmin-only" onclick="exportFirestoreSchemaJSON()">🧩 Schema Firestore</button>
-            <button class="teacher-main" onclick="exportCSV()">📊 Xuất Excel/CSV</button>
-            
-            <button class="teacher-secondary" onclick="printCurrent()">🖨️ In báo cáo</button>
-            <button class="superadmin-only" onclick="openMaintenanceModal()">🩺 Bảo trì hệ thống</button>
-            <button class="superadmin-only" onclick="openPerformanceModal()">⚡ Hiệu năng</button>
-            <button class="superadmin-only" onclick="openDataIntegrityModal()">🧹 Toàn vẹn dữ liệu</button>
-            <button class="superadmin-only" onclick="openFirestoreModal()">🔥 Firestore</button>
-            <button onclick="openAuthModal()">👤 Tài khoản</button>
-            <span class="account-badge" id="accountBadge" onclick="openAuthModal()" style="cursor:pointer"><span class="avatar">?</span><span class="txt" id="accountText">Chưa đăng nhập</span></span>
+            <button type="button" class="account-badge" id="accountBadge" aria-label="Tài khoản" onclick="openAuthModal()"><span class="avatar" aria-hidden="true">?</span><span class="txt" id="accountText">Chưa đăng nhập</span></button>
             <span class="sync-badge online superadmin-only" id="syncBadge"><i class="sync-dot"></i><span id="syncText">Online</span></span>
         </div>
     </header>
 
+    <div id="todayWorkspace" hidden></div>
     <div class="stats-grid" id="statsGrid"></div>
 
-    <div class="toolbar">
+    <div class="toolbar" hidden>
         <div class="admin-search-wrap" id="adminSearchWrap"><input class="search" id="searchInput" name="kienang_class_search_v52" type="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Tìm lớp, học sinh, số điện thoại, trường học, mã lớp..." oninput="scheduleAdminSearchRender()" /></div>
         <div class="tabs">
             <button class="btn tab active" id="tabDashboard" onclick="setView('dashboard')">🏠 Tổng quan</button>
@@ -2041,7 +2291,18 @@ function handleTransferStudentBase(){const fromKey=transferFromClassInput.value,
 
 function openAddStudentModal(className,studentId=null){if(!canEditClass(data.classes[className]))return showToast('Vai trò hiện tại không được sửa học sinh lớp này','error');addingToClass=className;editingStudentId=studentId;const cls=data.classes[className];const s=studentId?cls.students.find(x=>x.id===studentId):null;studentModalTitle.textContent=s?'Sửa hồ sơ học sinh':'Thêm học sinh';studentIdInput.value=s?.id||'';studentNameInput.value=s?.name||'';studentGradeInput.value=s?.grade||'';studentPhoneInput.value=s?.phone||'';parentPhoneInput.value=s?.parentPhone||'';schoolInput.value=s?.school||'';tuitionInput.value=s?.tuition??cls.defaultFee??0;paidInput.value=s?.paid||0;statusInput.value=s?.status||'active';noteInput.value=s?.note||'';studentModalConfirm.onclick=handleSaveStudent;openModal('studentModal')}
 function handleSaveStudent(){const cls=data.classes[addingToClass];if(!canEditClass(cls))return showToast('Thầy không có quyền sửa học sinh lớp này','error');const name=studentNameInput.value.trim();if(!name)return showToast('Vui lòng nhập tên học sinh','error');const payload={name,grade:studentGradeInput.value.trim(),phone:studentPhoneInput.value.trim(),parentPhone:parentPhoneInput.value.trim(),school:schoolInput.value.trim(),tuition:Number(tuitionInput.value)||0,paid:Number(paidInput.value)||0,status:statusInput.value,note:noteInput.value.trim()};if(editingStudentId){const s=cls.students.find(x=>x.id==editingStudentId);Object.assign(s,payload,{updatedAt:new Date().toISOString()})}else{let att={};for(let i=1;i<=cls.sessions;i++)att['B'+i]=false;cls.students.push({id:nextStudentId++,...payload,attendance:att,attendanceStartSession:(typeof ux88NextAttendanceStartSession==='function'?ux88NextAttendanceStartSession(cls):1),paymentNote:'',classId:cls.id,classKey:addingToClass,classCode:cls.code,teacherId:cls.teacherId||getActiveUserId(),createdAt:new Date().toISOString(),updatedAt:new Date().toISOString()})}sortClassStudents(cls);cls.updatedAt=new Date().toISOString();saveData();closeModal('studentModal');logActivity(editingStudentId?'Sửa hồ sơ học sinh':'Thêm học sinh',name,addingToClass,editingStudentId||'');showToast('Đã lưu hồ sơ học sinh');render()}
-function viewClass(n){if(!canViewClass(data.classes[n]))return showToast('Lớp này đang ẩn danh hoặc thầy/cô không có quyền xem','error');currentView='detail';currentClass=n;render()}function goBack(){currentView='dashboard';currentClass=null;render()}
+function viewClass(n,sessionIndex){
+    if(!canViewClass(data.classes[n]))return showToast('Lớp này đang ẩn danh hoặc thầy/cô không có quyền xem','error');
+    const entering=currentView!=='detail'||currentClass!==n;
+    if(entering)classRosterState=null;
+    if(Number.isInteger(sessionIndex)&&sessionIndex>=0&&sessionIndex<data.classes[n].sessions){
+        Object.assign(getClassRosterState(n),{mode:'session',sessionIndex});
+    }
+    currentView='detail';currentClass=n;
+    render();
+    if(entering)window.scrollTo(0,0);
+}
+function goBack(){ux65Nav('dashboard')}
 function renderDetailView(className){
 const cls=data.classes[className],students=sortedStudentsOf(cls).filter(s=>{const query=q();return !query||[s.name,s.phone,s.parentPhone,s.school,s.grade,s.note].join(' ').toLowerCase().includes(query)});
 let header='<th class="col-name">Họ tên</th><th>Liên hệ</th>';
@@ -2386,8 +2647,9 @@ function openLessonJournal(classKey){
         const content=entry?.content?`<div class="lesson-journal-note"><dt>Nội dung đã dạy</dt><dd>${esc(entry.content)}</dd></div>`:'';
         const homework=entry?.homework?`<div class="lesson-journal-note"><dt>Bài tập về nhà</dt><dd>${esc(entry.homework)}</dd></div>`:'';
         return `<article class="lesson-journal-entry"><div class="lesson-journal-entry-head">
-            <div><b>Buổi ${buoi}</b><span class="lesson-journal-entry-date">${esc(date||'Chưa đặt ngày')}</span></div>${action}
-            </div>${entry?`<dl>${content}${homework}</dl>`:action?'':'<p class="subtext">Chưa ghi nội dung.</p>'}</article>`;
+            <div><b>${buoi}</b><span class="work-tag lesson-journal-entry-status ${entry?'done':''}">${entry?'Đã ghi':'Chưa ghi'}</span>
+            <span class="lesson-journal-entry-date">${esc(date||'Chưa đặt ngày')}</span></div>${action}
+            </div>${entry?`<details><summary>Xem nội dung</summary><dl>${content}${homework}</dl></details>`:''}</article>`;
     });
     document.getElementById('lessonJournalEntries').innerHTML=entries.join('')||'<p class="subtext">Lớp chưa có buổi học.</p>';
     showLessonJournalPanel(classKey,'Nhật ký buổi dạy',false);
@@ -2737,7 +2999,25 @@ function uxEnsureShell(){
 }
 function uxToggleFab(){document.getElementById('uxFabMenu')?.classList.toggle('active')}function uxCloseFab(){document.getElementById('uxFabMenu')?.classList.remove('active')}
 function uxOpenFirstAddStudent(){const first=getVisibleClassEntries().find(([k,c])=>canEditClass(c));if(first)openAddStudentModal(first[0]);else showToast('Thầy/Cô cần tạo lớp trước khi thêm học sinh','warn')}
-function uxOpenTodayAttendance(){const ev=uxTodayEvents()[0];if(ev?.classKey)viewClass(ev.classKey);else{const first=getVisibleClassEntries()[0];if(first)viewClass(first[0]);else showToast('Chưa có lớp để điểm danh','warn')}}
+function uxOpenTodayAttendance(){
+    ux65CloseSidebar();
+    ux65ClosePanels();
+    if(currentView==='detail'&&canViewClass(data.classes[currentClass])){
+        setClassRosterMode('session');
+        window.scrollTo(0,0);
+        return;
+    }
+    const events=ux70TodayEvents().filter(ev=>ev.status!=='cancel'&&!fixedSpecialIsEvent(ev)&&canViewClass(ev.cls));
+    if(events.length===1)return openClassAttendance(events[0].classKey,classRosterDefaultSession(events[0].cls,events[0].date));
+    if(!events.length){
+        const classes=getVisibleActiveClassEntries();
+        if(classes.length===1)return openClassAttendance(classes[0][0]);
+        if(!classes.length)return showToast('Chưa có lớp để điểm danh','warn');
+    }
+    setView('dashboard');
+    const target=events.length?document.getElementById('todayScheduleHeading'):mainContent.querySelector('.overview-title');
+    target?.scrollIntoView({block:'start'});
+}
 function uxNormalizeFixedTime(h,m){h=String(h||'').padStart(2,'0');m=(m==null||m==='')?'00':String(m).padStart(2,'0');return `${h}:${m}`}
 function uxTimeLabel(t){if(!t)return '';const m=String(t).trim().match(/^(\d{1,2})(?::(\d{2}))?$/);if(!m)return String(t);const h=String(Number(m[1]));const mm=m[2]&&m[2]!=='00'?m[2]:'';return h+'h'+mm}
 function uxRangeLabel(start,end){return start&&end?`${uxTimeLabel(start)}-${uxTimeLabel(end)}`:(start?uxTimeLabel(start):'')}
@@ -2836,7 +3116,7 @@ function uxCloseCommand(){
 function uxRenderCommand(){const box=document.getElementById('commandResults');if(!box)return;const term=String(document.getElementById('commandInput')?.value||'').toLowerCase().trim();let rows=uxCommandIndex.filter(x=>!term || (x.title+' '+x.sub+' '+x.text).toLowerCase().includes(term));if(term.includes('chưa đóng')||term.includes('cong no')||term.includes('công nợ'))rows=uxCommandIndex.filter(x=>x.type==='Công nợ');rows=rows.slice(0,30);box.innerHTML=rows.map((r,i)=>`<div class="command-row ${i===0?'active':''}" data-i="${i}" onclick="uxRunCommand(${i})"><div><b>${esc(r.title)}</b><small>${esc(r.sub||'')}</small></div><span class="command-tag">${esc(r.type)}</span></div>`).join('')||'<div class="command-row"><div><b>Không tìm thấy</b><small>Thử tên lớp, tên học sinh hoặc từ khóa “chưa đóng”.</small></div></div>';box._rows=rows}
 function uxRunCommand(i){const rows=document.getElementById('commandResults')?._rows||[];const r=rows[i];if(!r)return;uxCloseCommand();setTimeout(()=>r.action(),50)}
 function uxCommandKey(e){if(e.key==='Enter'){e.preventDefault();uxRunCommand(0)}if(e.key==='Escape')uxCloseCommand()}
-function uxPostRenderBase(){uxEnsureShell();if(document.getElementById('commandOverlay')?.classList.contains('active')){uxBuildCommandIndex();uxRenderCommand()}if(currentView==='dashboard'){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.today-card'))mc.insertAdjacentHTML('afterbegin',uxRenderTodayPanel());if(mc&&!mc.querySelector('.crm-grid'))mc.insertAdjacentHTML('afterbegin',renderCRMOverview())}}
+function uxPostRenderBase(){uxEnsureShell();if(document.getElementById('commandOverlay')?.classList.contains('active')){uxBuildCommandIndex();uxRenderCommand()}if(currentView==='dashboard'&&!document.body.classList.contains('ux71-clean')){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.today-card'))mc.insertAdjacentHTML('afterbegin',uxRenderTodayPanel());if(mc&&!mc.querySelector('.crm-grid'))mc.insertAdjacentHTML('afterbegin',renderCRMOverview())}}
 const __uxOldShowToast=showToastImplementation;showToastImplementation=function(msg,type='success'){uxAddNotification(msg,type);return __uxOldShowToast(msg,type)};
 const __uxOldRender=renderImplementation;renderImplementation=function(){__uxOldRender();uxPostRender()};
 
@@ -2978,7 +3258,7 @@ function v60CopyParentReport(){const row=v60PortalStudentRows().find(r=>r.key===
 function v60PrintPortal(){window.print()}
 const __v60OldMarkTabs=markTabsImplementation;markTabsImplementation=function(){__v60OldMarkTabs();document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));if(currentView==='v60portal'){} };
 const __v60OldSetView=setViewImplementation;setViewImplementation=function(v){if(v==='v60portal'){currentView='v60portal';currentClass=null;render();return}return __v60OldSetView(v)};
-const __v60OldRender2=renderImplementation;renderImplementation=function(){if(currentView==='v60portal'){markTabs();updateStats();renderV60Portal();uxPostRender();return}__v60OldRender2();if(currentView==='dashboard'){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.v60-grid'))mc.insertAdjacentHTML('afterbegin',renderV60Overview())}const top=document.getElementById('uxTopbar');if(top&&!top.querySelector('#v60PortalBtn'))top.insertAdjacentHTML('beforeend','<button class="ux-mode-btn" id="v60PortalBtn" onclick="openV60Portal()">🚀 Portal 6.0</button>')};
+const __v60OldRender2=renderImplementation;renderImplementation=function(){if(currentView==='v60portal'){markTabs();updateStats();renderV60Portal();uxPostRender();return}__v60OldRender2();if(currentView==='dashboard'&&!document.body.classList.contains('ux71-clean')){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.v60-grid'))mc.insertAdjacentHTML('afterbegin',renderV60Overview())}const top=document.getElementById('uxTopbar');if(top&&!top.querySelector('#v60PortalBtn'))top.insertAdjacentHTML('beforeend','<button class="ux-mode-btn" id="v60PortalBtn" onclick="openV60Portal()">🚀 Portal 6.0</button>')};
 
 
 
@@ -2995,26 +3275,95 @@ function ux61TopbarExtra(){const top=document.getElementById('uxTopbar');if(!top
 function ux61GoNextUnchecked(){if(currentView!=='detail'||!currentClass)return;const cls=data.classes[currentClass];if(!cls)return;for(let i=1;i<=Number(cls.sessions||0);i++){const key='B'+i;const active=(cls.students||[]).filter(s=>isStudentAttendanceActive(s));if(active.some(s=>!(s.attendance&&Object.prototype.hasOwnProperty.call(s.attendance,key)))){showToast('Gợi ý kiểm tra buổi '+key,'warn');return}}showToast('Các buổi đã có dữ liệu điểm danh')}
 function ux61BulkFromSelect(value){if(!value||currentView!=='detail'||!currentClass)return;bulkSetAttendance(currentClass,value,true)}
 function ux61DetailToolbar(){if(currentView!=='detail'||!currentClass||!data.classes[currentClass])return;const wrap=document.querySelector('.attendance-clean-view');if(!wrap||wrap.querySelector('.ux61-toolbar'))return;const cls=data.classes[currentClass];const active=(cls.students||[]).filter(s=>isStudentAttendanceActive(s));let marked=0,total=0;active.forEach(s=>{for(let i=1;i<=Number(cls.sessions||0);i++){total++;if(s.attendance&&s.attendance['B'+i])marked++}});const percent=total?Math.round(marked*100/total):0;const opts=Array.from({length:Number(cls.sessions||0)},(_,i)=>`<option value="B${i+1}">Chọn nhanh B${i+1}${cls.sessionDates?.[i]?' · '+esc(cls.sessionDates[i]):''}</option>`).join('');wrap.querySelector('.detail-header')?.insertAdjacentHTML('afterend',`<div class="ux61-toolbar"><div class="left"><span class="ux61-chip">👨‍🎓 ${active.length} học sinh</span><span class="ux61-chip">✅ ${marked}/${total} lượt · ${percent}%</span><span class="ux61-chip">💰 ${active.filter(s=>debtOf(s)>0).length} còn nợ</span></div><div class="right"><select class="ux61-session-pick" onchange="ux61BulkFromSelect(this.value);this.value='' "><option value="">✓ Chọn tất cả buổi...</option>${opts}</select><button class="ux61-btn" onclick="ux61GoNextUnchecked()">🔎 Kiểm tra thiếu</button><button class="ux61-btn green" onclick="printCurrent()">🖨️ In</button><button class="ux61-btn primary" onclick="openAddStudentModal('${esc(currentClass)}')">+ HS</button></div></div><div class="ux61-attendance-note">Mẹo: dùng nút chọn nhanh theo buổi để điểm danh cả lớp, hoặc Ctrl+K để tìm học sinh/lớp. Các thông báo không cần thiết khi điểm danh đã được giảm để tránh gián đoạn.</div>`)}
-const __ux61OldPost=uxPostRenderImplementation;uxPostRenderImplementation=function(){__ux61OldPost();ux61Apply();ux61TopbarExtra();ux61DetailToolbar();if(currentView==='dashboard'){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.ux61-health'))mc.insertAdjacentHTML('afterbegin',ux61HealthPanel())}}
+const __ux61OldPost=uxPostRenderImplementation;
+uxPostRenderImplementation=function(){
+    __ux61OldPost();ux61Apply();ux61TopbarExtra();
+    if(mainContent.querySelector('.attendance-clean-view:not(.class-roster-view)'))ux61DetailToolbar();
+    if(currentView==='dashboard'&&!document.body.classList.contains('ux71-clean')&&!mainContent.querySelector('.ux61-health')){
+        mainContent.insertAdjacentHTML('afterbegin',ux61HealthPanel());
+    }
+};
 const __ux61OldInit=initImplementation;initImplementation=function(){ux61Apply();__ux61OldInit()}
 
 
 
 /* ---------- GIAI ĐOẠN 6.5: Sidebar Pro, Dashboard gọn, Notification Center ---------- */
 const UX65_VERSION='6.5';
-function ux65ClosePanels(){document.getElementById('ux65ActionMenu')?.classList.remove('active');document.getElementById('ux65NotiPanel')?.classList.remove('active')}
-function ux65ToggleSidebar(){document.getElementById('ux65Sidebar')?.classList.toggle('open');document.getElementById('ux65Backdrop')?.classList.toggle('active')}
-function ux65CloseSidebar(){document.getElementById('ux65Sidebar')?.classList.remove('open');document.getElementById('ux65Backdrop')?.classList.remove('active')}
-function ux65ToggleActions(){document.getElementById('ux65NotiPanel')?.classList.remove('active');document.getElementById('ux65ActionMenu')?.classList.toggle('active')}
-function ux65ToggleNoti(){document.getElementById('ux65ActionMenu')?.classList.remove('active');ux65RenderNotifications();document.getElementById('ux65NotiPanel')?.classList.toggle('active')}
-function ux65Nav(view){ux65CloseSidebar();ux65ClosePanels();setView(view)}
+function ux65ClosePanels(){
+    document.getElementById('ux65ActionMenu')?.classList.remove('active');
+    document.getElementById('ux65NotiPanel')?.classList.remove('active');
+    document.querySelectorAll('[data-workspace-panel]').forEach(b=>b.setAttribute('aria-expanded','false'));
+}
+function ux65SetSidebar(open){
+    document.getElementById('ux65Sidebar')?.classList.toggle('open',open);
+    document.getElementById('ux65Backdrop')?.classList.toggle('active',open);
+    document.querySelectorAll('[aria-controls="ux65Sidebar"]').forEach(b=>b.setAttribute('aria-expanded',String(open)));
+}
+function ux65ToggleSidebar(){
+    ux65ClosePanels();
+    const open=!document.getElementById('ux65Sidebar')?.classList.contains('open');
+    ux65SetSidebar(open);
+    if(open)document.querySelector('.ux65-nav button.active, .ux65-nav button')?.focus();
+}
+function ux65CloseSidebar(){ux65SetSidebar(false)}
+function ux65TogglePanel(panelId){
+    const panel=document.getElementById(panelId);
+    if(!panel)return;
+    const open=!panel.classList.contains('active');
+    ux65ClosePanels();
+    if(!open)return;
+    if(panelId==='ux65NotiPanel')ux65RenderNotifications();
+    panel.classList.add('active');
+    document.querySelector('[data-workspace-panel="'+panelId+'"]')?.setAttribute('aria-expanded','true');
+}
+function ux65ToggleActions(){ux65TogglePanel('ux65ActionMenu')}
+function ux65ToggleNoti(){ux65TogglePanel('ux65NotiPanel')}
+function ux65Nav(view){ux65CloseSidebar();ux65ClosePanels();setView(view);window.scrollTo(0,0)}
 function ux65EnsureShell(){
     if(document.getElementById('ux65Sidebar'))return;
     document.body.classList.add('ux65-ready');
-    document.body.insertAdjacentHTML('afterbegin',`<div class="ux65-sidebar-backdrop" id="ux65Backdrop" onclick="ux65CloseSidebar()"></div><aside class="ux65-sidebar" id="ux65Sidebar"><div class="ux65-brand"><b>Kiên Năng</b><small>Giai đoạn 6.5 · gọn, nhanh, ít nhiễu</small></div><nav class="ux65-nav"><button data-view="dashboard" onclick="ux65Nav('dashboard')">🏠 Hôm nay</button><button data-view="schedule" onclick="ux65Nav('schedule')">🗓️ Lịch học</button><button data-view="debts" onclick="ux65Nav('debts')">💰 Công nợ</button><button data-view="v60portal" onclick="ux65Nav('v60portal')">👨‍👩‍👧 Portal PH/HS</button><button onclick="uxOpenTodayAttendance();ux65CloseSidebar()">✅ Điểm danh nhanh</button><button onclick="uxOpenCommand();ux65CloseSidebar()">⌘ Tìm kiếm nhanh</button><button class="admin-lock" data-view="admin" onclick="ux65Nav('admin')">🛡️ Quản trị</button></nav><div class="ux65-spacer"></div><div class="ux65-side-foot"><button onclick="ux65ToggleNoti()">🔔 Thông báo hôm nay</button><button onclick="ux65ToggleActions()">⚙️ Thao tác hệ thống</button></div></aside>`);
+    document.body.insertAdjacentHTML('afterbegin',`
+        <div class="ux65-sidebar-backdrop" id="ux65Backdrop" onclick="ux65CloseSidebar()"></div>
+        <aside class="ux65-sidebar" id="ux65Sidebar">
+            <div class="ux65-brand"><b>Kiên Năng</b><small>Quản lý lớp học</small></div>
+            <nav class="ux65-nav" aria-label="Điều hướng chính">
+                <button type="button" data-view="dashboard" onclick="ux65Nav('dashboard')">Hôm nay</button>
+                <button type="button" data-view="schedule" onclick="ux65Nav('schedule')">Lịch học</button>
+                <button type="button" data-view="planner" class="teacher-main" onclick="ux65Nav('planner')">Xếp lịch</button>
+                <button type="button" class="teacher-main" onclick="uxOpenTodayAttendance()">Điểm danh nhanh</button>
+                <button type="button" data-view="debts" onclick="ux65Nav('debts')">Công nợ</button>
+                <button type="button" data-view="income" class="teacher-main" onclick="ux65Nav('income')">Thu nhập</button>
+                <button type="button" data-view="v60portal" onclick="ux65Nav('v60portal')">Portal PH/HS</button>
+                <button type="button" class="admin-lock" data-view="admin" onclick="ux65Nav('admin')">Quản trị</button>
+            </nav>
+        </aside>`);
     const h=document.querySelector('.header-actions');
-    if(h&&!document.getElementById('ux65MenuBtn'))h.insertAdjacentHTML('afterbegin',`<button class="ux65-menu-toggle" id="ux65MenuBtn" onclick="ux65ToggleSidebar()">☰ Menu</button><button onclick="uxOpenCommand()">⌘ Tìm</button><button class="notif-bell" aria-label="Thông báo hôm nay" onclick="ux65ToggleNoti()">🔔 <span id="ux65NotiCount" class="notif-count" style="display:none">0</span></button><button onclick="ux65ToggleActions()">⚙️ Thao tác</button>`);
-    document.body.insertAdjacentHTML('beforeend',`<div class="ux65-action-menu" id="ux65ActionMenu"><h3>⚙️ Thao tác nhanh</h3><button onclick="openCreateClassModal();ux65ClosePanels()">➕ Tạo lớp mới</button><button onclick="openImportStudentsModal();ux65ClosePanels()">📥 Nhập học sinh Excel</button><button onclick="exportCSV();ux65ClosePanels()">📊 Xuất Excel/CSV</button><button onclick="printCurrent();ux65ClosePanels()">🖨️ In báo cáo hiện tại</button><button class="admin-only" onclick="openActivityLogModal();ux65ClosePanels()">🧾 Nhật ký hoạt động</button><button class="superadmin-only" onclick="openBackupRestoreModal();ux65ClosePanels()">🛡️ Sao lưu/Phục hồi</button><button class="superadmin-only" onclick="openFirestoreModal();ux65ClosePanels()">🔥 Cấu hình Firestore</button></div><div class="ux65-noti-panel" id="ux65NotiPanel"><h3>🔔 Trung tâm thông báo</h3><div class="ux65-noti-list" id="ux65NotiList"></div></div>`);
+    h?.insertAdjacentHTML('afterbegin',`
+        <button type="button" class="ux65-menu-toggle" id="ux65MenuBtn" aria-controls="ux65Sidebar" aria-expanded="false" onclick="ux65ToggleSidebar()">Menu</button>
+        <button type="button" title="Tìm nhanh (Ctrl + K)" onclick="ux65ClosePanels();uxOpenCommand()">Tìm</button>
+        <button type="button" aria-label="Thông báo hôm nay" title="Thông báo hôm nay" aria-controls="ux65NotiPanel" aria-expanded="false" data-workspace-panel="ux65NotiPanel" onclick="ux65ToggleNoti()">🔔</button>
+        <button type="button" aria-controls="ux65ActionMenu" aria-expanded="false" data-workspace-panel="ux65ActionMenu" onclick="ux65ToggleActions()">Thao tác</button>`);
+    document.body.insertAdjacentHTML('beforeend',`
+        <div class="ux65-action-menu" id="ux65ActionMenu" aria-labelledby="workspaceToolsTitle">
+            <h3 id="workspaceToolsTitle">Thao tác hệ thống</h3>
+            <button type="button" class="teacher-main" onclick="ux65ClosePanels();openCreateClassModal()">Tạo lớp mới</button>
+            <button type="button" class="teacher-main" onclick="ux65ClosePanels();openImportStudentsModal()">Nhập học sinh Excel</button>
+            <button type="button" class="teacher-main" onclick="ux65ClosePanels();exportCSV()">Xuất Excel/CSV</button>
+            <button type="button" class="admin-only" onclick="ux65ClosePanels();downloadStudentTemplate()">Tải mẫu học sinh Excel</button>
+            <button type="button" onclick="ux65ClosePanels();printCurrent()">In báo cáo hiện tại</button>
+            <button type="button" class="admin-only" onclick="ux65ClosePanels();openActivityLogModal()">Nhật ký hoạt động</button>
+            <button type="button" class="superadmin-only" onclick="ux65ClosePanels();openBackupRestoreModal()">Sao lưu và phục hồi</button>
+            <button type="button" class="superadmin-only" onclick="ux65ClosePanels();openMaintenanceModal()">Bảo trì hệ thống</button>
+            <button type="button" class="superadmin-only" onclick="ux65ClosePanels();openPerformanceModal()">Hiệu năng</button>
+            <button type="button" class="superadmin-only" onclick="ux65ClosePanels();openDataIntegrityModal()">Toàn vẹn dữ liệu</button>
+            <button type="button" class="superadmin-only" onclick="ux65ClosePanels();exportFirestoreSchemaJSON()">Schema Firestore</button>
+            <button type="button" class="superadmin-only" onclick="ux65ClosePanels();openFirestoreModal()">Cấu hình Firestore</button>
+            <hr class="workspace-tools-separator">
+            <button type="button" onclick="ux65ClosePanels();uxToggleTheme()">Đổi chế độ sáng/tối</button>
+            <button type="button" onclick="ux65ClosePanels();ux61ToggleCompact()">Đổi mật độ hiển thị</button>
+            <button type="button" onclick="ux65ClosePanels();ux61ToggleFocus()">Chế độ tập trung</button>
+        </div>
+        <div class="ux65-noti-panel" id="ux65NotiPanel"><h3>Thông báo hôm nay</h3><div class="ux65-noti-list" id="ux65NotiList"></div></div>`);
 }
 function ux65TodayClassEvents(){
     const byClass=new Map();
@@ -3030,7 +3379,13 @@ function ux65Insights(){const all=getAllStudents();const active=all.filter(x=>is
 function ux65Notifications(){const i=ux65Insights(), list=[]; if(i.today.length)list.push({t:`Hôm nay có ${i.today.length} lớp có lịch học`,s:'Chỉ hiển thị các lớp có lịch trong ngày để điểm danh nhanh.',type:'ok'}); else list.push({t:'Hôm nay chưa có lịch học',s:'Có thể tạo lịch mới hoặc kiểm tra lại lịch cố định của lớp.',type:'warn'}); if(i.unchecked.length)list.push({t:`${i.unchecked.length} lớp hôm nay có thể chưa điểm danh`,s:i.unchecked.slice(0,3).map(e=>e.cls?.name||e.title).join(', '),type:'warn'}); if(i.debts.length)list.push({t:`${i.debts.length} học sinh còn công nợ`,s:'Có thể kiểm tra trong mục Công nợ khi cần.',type:'warn'}); return list}
 function ux65RenderNotifications(){const list=ux65Notifications();const box=document.getElementById('ux65NotiList');if(box)box.innerHTML=list.map(x=>`<div class="ux65-noti-item ${x.type}"><b>${esc(x.t)}</b><small>${esc(x.s)}</small></div>`).join('');const c=document.getElementById('ux65NotiCount');if(c){c.style.display=list.length?'flex':'none';c.textContent=list.length}}
 function ux65DashboardPanel(){const i=ux65Insights();const next=i.today.map(ev=>`<div class="ux65-todo"><div><b>${esc(ev.cls?.name||ev.title||'Lịch học')}</b><small>${esc((ev.start||'')+(ev.end?' - '+ev.end:''))}${ev.room?' · '+esc(ev.room):''}${ev.fromFixed&&!ev.start?' · lịch cố định':''}</small></div><button class="btn btn-blue" onclick="viewClass('${esc(ev.classKey||'')}')">Điểm danh</button></div>`).join('')||`<div class="ux65-todo"><div><b>Chưa có lớp hôm nay</b><small>Thầy có thể tạo lịch học hoặc kiểm tra lịch cố định của lớp.</small></div><button class="btn btn-soft" onclick="setView('schedule')">Mở lịch</button></div>`;return `<section class="ux65-dashboard"><div class="ux65-today-main"><div class="ux65-card"><h2>🏠 Hôm nay cần xử lý</h2>${next}</div></div><div class="ux65-right-stack"><div class="ux65-card"><h3>📊 Tóm tắt nhanh</h3><div class="ux65-mini-kpi"><div><b>${i.today.length}</b><span>Lớp có lịch hôm nay</span></div><div><b>${i.active.length}</b><span>HS đang học</span></div><div><b>${i.debts.length}</b><span>Còn công nợ</span></div><div><b>${i.unchecked.length}</b><span>Cần điểm danh</span></div></div></div><div class="ux65-card"><h3>🔎 Tìm kiếm nhanh</h3><p class="subtext">Nhấn <b>Ctrl + K</b> để tìm lớp, học sinh, công nợ, lịch học.</p><button class="btn btn-blue" style="margin-top:10px" onclick="uxOpenCommand()">Mở tìm kiếm</button></div></div></section>`}
-function ux65PostRender(){ux65EnsureShell();ux65RenderNotifications();document.querySelectorAll('.ux65-nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));if(currentView==='dashboard'){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.ux65-dashboard'))mc.insertAdjacentHTML('afterbegin',ux65DashboardPanel())}}
+function ux65PostRender(){
+    ux65EnsureShell();
+    if(document.getElementById('ux65NotiPanel')?.classList.contains('active'))ux65RenderNotifications();
+    if(currentView==='dashboard'&&!document.body.classList.contains('ux71-clean')&&!mainContent.querySelector('.ux65-dashboard')){
+        mainContent.insertAdjacentHTML('afterbegin',ux65DashboardPanel());
+    }
+}
 const __ux65OldPost=uxPostRenderImplementation;uxPostRenderImplementation=function(){__ux65OldPost();ux65PostRender()}
 
 
@@ -3048,10 +3403,108 @@ function ux70SmartItems(i){const arr=[];if(i.today.length)arr.push({type:'ok',t:
 function ux70RiskHtml(i){if(!i.risk.length)return '<div class="subtext">Chưa có học sinh rủi ro nổi bật theo dữ liệu hiện tại.</div>';return i.risk.map(x=>`<div class="ux70-risk"><div><b>${esc(x.s.name||'Học sinh')}</b><small>${esc(x.cls.name||x.className)} · Chuyên cần ${x.rate}% · Nợ ${money(x.debt)}</small></div><button class="btn btn-soft" onclick="openStudentCRMModal('${esc(x.classKey)}',${Number(x.s.id)})">CRM</button></div>`).join('')}
 function ux70DashboardPanel(){const i=ux70Insights();const clsCount=getVisibleActiveClassEntries().length;return `<section class="ux71-workspace"><div class="ux71-focus-card"><h2> Bảng điều khiển hôm nay</h2></p><div class="ux71-kpis"><div class="ux71-kpi"><b>${i.today.length}</b><span>Lớp hôm nay</span></div><div class="ux71-kpi"><b>${i.done}</b><span>Đã điểm danh</span></div><div class="ux71-kpi"><b>${i.today.length-i.done}</b><span>Còn xử lý</span></div><div class="ux71-kpi"><b>${i.debts.length}</b><span>Cần nhắc phí</span></div></div><div class="ux71-duty-list">${ux70TimelineHtml(i.today)}</div><div class="ux71-compact-actions"><button class="btn btn-soft" onclick="setView('schedule')">🗓️ Xem lịch đầy đủ</button><button class="btn btn-green" onclick="setView('debts')">💰 Xem công nợ</button></div></div><div class="ux71-side"><div class="ux71-panel"><h3>🤖 Gợi ý ưu tiên</h3>${ux70SmartItems(i).map(x=>`<div class="ux71-note ${x.type||''}">${esc(x.t)}</div>`).join('')}</div><div class="ux71-panel"><h3>🎯 Học sinh cần chú ý</h3><div class="ux70-risk-list">${ux70RiskHtml(i)}</div></div></div></section>`}
 function ux70EnhanceClassCards(){document.querySelectorAll('.class-card.pro').forEach(card=>{if(card.querySelector('.ux70-quick-overlay'))return;const view=card.querySelector('.actions button[onclick^="viewClass"]');const add=card.querySelector('.actions button[onclick^="openAddStudentModal"]');const pay=card.querySelector('.money-line');let html='<div class="ux70-quick-overlay">';if(view)html+=`<button class="btn btn-blue" onclick="${view.getAttribute('onclick')}">✅ Điểm danh</button>`;if(add)html+=`<button class="btn btn-green" onclick="${add.getAttribute('onclick')}">+ HS</button>`;if(pay)html+=`<button class="btn btn-soft" onclick="setView('debts')">💰 Công nợ</button>`;html+='</div>';card.querySelector('.schedule-line')?.insertAdjacentHTML('afterend',html)})}
-function ux70EnsureBottomNav(){if(document.getElementById('ux70BottomNav'))return;document.body.insertAdjacentHTML('beforeend',`<nav class="ux70-bottom-nav" id="ux70BottomNav"><button data-view="dashboard" onclick="setView('dashboard')">🏠<br>Hôm nay</button><button data-view="schedule" onclick="setView('schedule')">📅<br>Lịch</button><button onclick="uxOpenTodayAttendance()">✅<br>Điểm danh</button><button data-view="debts" onclick="setView('debts')">💰<br>Phí</button><button onclick="uxOpenCommand()">🔎<br>Tìm</button></nav>`)}
-function ux70PostRender(){document.body.classList.add('ux70-ready','ux71-clean');ux70EnsureBottomNav();document.querySelectorAll('#ux70BottomNav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));if(currentView==='dashboard'){const mc=document.getElementById('mainContent');if(mc&&!mc.querySelector('.ux71-workspace'))mc.insertAdjacentHTML('afterbegin',ux70DashboardPanel());ux70EnhanceClassCards()}const brand=document.querySelector('.ux65-brand small');if(brand)brand.textContent=' Dashboard ';}
+function ux70EnsureBottomNav(){
+    if(document.getElementById('ux70BottomNav'))return;
+    document.body.insertAdjacentHTML('beforeend',`<nav class="ux70-bottom-nav" id="ux70BottomNav" aria-label="Điều hướng trên điện thoại">
+        <button type="button" data-workspace-nav data-view="dashboard" onclick="ux65Nav('dashboard')"><span aria-hidden="true">⌂</span>Hôm nay</button>
+        <button type="button" data-workspace-nav data-view="schedule" onclick="ux65Nav('schedule')"><span aria-hidden="true">▦</span>Lịch học</button>
+        <button type="button" data-workspace-nav data-view="detail" onclick="uxOpenTodayAttendance()"><span aria-hidden="true">✓</span>Điểm danh</button>
+        <button type="button" data-workspace-nav data-view="debts" onclick="ux65Nav('debts')"><span aria-hidden="true">₫</span>Công nợ</button>
+        <button type="button" data-workspace-nav aria-controls="ux65Sidebar" aria-expanded="false" onclick="ux65ToggleSidebar()"><span aria-hidden="true">☰</span>Menu</button>
+    </nav>`);
+}
+function ux70PostRender(){
+    document.body.classList.add('ux70-ready','ux71-clean');
+    ux70EnsureBottomNav();
+    const workspace=document.getElementById('todayWorkspace');
+    workspace.hidden=currentView!=='dashboard'||!firebaseUser||firebaseUser.isAnonymous||!firestoreReady;
+    if(workspace.hidden)workspace.replaceChildren();
+    else {
+        const showAbsences=workspace.querySelector('.today-absence-history')?.open===true;
+        workspace.innerHTML=todayWorkspaceHtml(showAbsences);
+        if(showAbsences)fillTodayAbsenceHistory(workspace.querySelector('.today-absence-history'));
+    }
+    document.querySelector('.toolbar').hidden=!isAdmin()||currentView==='detail'||!firestoreReady;
+    document.querySelectorAll('.ux65-nav button[data-view],#ux70BottomNav button[data-view]').forEach(b=>{
+        const selected=b.dataset.view===currentView;
+        b.classList.toggle('active',selected);
+        if(selected)b.setAttribute('aria-current','page');
+        else b.removeAttribute('aria-current');
+    });
+}
 const __ux70OldPost=uxPostRenderImplementation;uxPostRenderImplementation=function(){__ux70OldPost();ux70PostRender()}
 
+function fillTodayAbsenceHistory(details){
+    if(!details?.open)return;
+    const list=details.querySelector('[data-absence-list]');
+    if(!list||list.childElementCount)return;
+    list.innerHTML=ux70RiskHtml({absentStudents:ux75AbsentStudentsAll()});
+}
+function openTodayAttendanceRow(button,openJournal=false){
+    const {classKey,sessionIndex}=button.closest('.today-schedule-row').dataset;
+    const index=Number(sessionIndex);
+    openClassAttendance(classKey,index);
+    if(openJournal)openEditDateModal(classKey,index);
+}
+function openTodaySpecialEvent(button){
+    const {classKey,eventId}=button.closest('.today-schedule-row').dataset;
+    const ref=fixedSpecialFindRef(classKey,eventId);
+    if(ref&&canEditClass(ref.cls))openFixedSpecialModal(classKey,eventId);
+    else viewClass(classKey);
+}
+function todayWorkspaceHtml(showAbsences=false){
+    const events=ux70TodayEvents().filter(ev=>canViewClass(ev.cls));
+    let waitingAttendance=0,waitingJournal=0;
+    const rows=events.map(ev=>{
+        const cls=ev.cls,canEdit=canEditClass(cls);
+        const special=fixedSpecialIsEvent(ev),cancelled=ev.status==='cancel';
+        const index=special?-1:classRosterSessionOnDate(cls,ev.date);
+        const marked=index>=0&&ux89IsSessionMarked(cls,'B'+(index+1));
+        const needsJournal=marked&&canEdit&&!cancelled&&!lessonJournalEntry(cls,index);
+        const label=cancelled?'Đã huỷ':special?(ev.status==='done'?'Đã học':'Theo lịch riêng'):marked?'Đã điểm danh':'Chờ điểm danh';
+        if(canEdit&&!cancelled&&!special&&!marked)waitingAttendance++;
+        if(needsJournal)waitingJournal++;
+        const target=special?-1:index>=0?index:classRosterDefaultSession(cls,ev.date);
+        let button=`<button type="button" class="work-button" onclick="viewClass(this.closest('.today-schedule-row').dataset.classKey)">Mở lớp</button>`;
+        if(canEdit&&!cancelled){
+            button=special
+                ?'<button type="button" class="work-button" onclick="openTodaySpecialEvent(this)">Mở ca học</button>'
+                :`<button type="button" class="work-button ${marked?'':'work-button-primary'}" onclick="openTodayAttendanceRow(this)">${marked?'Xem buổi':'Điểm danh'}</button>`;
+        }
+        const journalAction=needsJournal?'<button type="button" class="work-button work-button-primary" onclick="openTodayAttendanceRow(this,true)">Ghi nhật ký</button>':'';
+        const time=ev.start?`${ev.start}${ev.end?' – '+ev.end:''}`:'Chưa đặt giờ';
+        const meta=[index>=0?'B'+(index+1):'',special?fixedSpecialKindLabel(ev.sessionKind||ev.specialType):'',ev.room].filter(Boolean).join(' · ');
+        const state=cancelled?'':marked||special&&ev.status==='done'?'done':special?'':'pending';
+        return `<div class="today-schedule-row" data-class-key="${esc(ev.classKey)}" data-session-index="${target}" data-event-id="${esc(ev.specialEventId||ev.id||'')}">
+            <div class="today-schedule-time">${esc(time)}</div>
+            <div class="today-schedule-name"><b>${esc(cls.name||ev.classKey)}</b><div class="today-schedule-meta">
+                ${meta?`<span>${esc(meta)}</span>`:''}<span class="work-tag ${state}">${label}</span>
+                ${needsJournal?'<span>Chưa ghi nhật ký</span>':''}
+            </div></div>
+            <div class="today-schedule-actions">${button}${journalAction}</div>
+        </div>`;
+    }).join('');
+    const date=new Intl.DateTimeFormat('vi-VN',{weekday:'long',day:'numeric',month:'numeric',year:'numeric'}).format(new Date());
+    const history=isStudent()?'':`<details class="today-absence-history" ${showAbsences?'open':''} ontoggle="fillTodayAbsenceHistory(this)">
+        <summary>Học sinh từng vắng học</summary><div class="ux70-risk-list" data-absence-list></div></details>`;
+    return `<section aria-labelledby="todayHeading">
+        <div class="today-workspace-head"><div><h2 id="todayHeading">Hôm nay</h2><span class="class-roster-mode-label">${esc(date)}</span></div>
+            <div class="today-workspace-actions">
+                <button type="button" class="work-button" onclick="ux65Nav('schedule')">Xem lịch</button>
+                ${canCreateClass()?'<button type="button" class="work-button work-button-primary" onclick="openCreateClassModal()">+ Tạo lớp</button>':''}
+            </div>
+        </div>
+        <div class="today-schedule-card">
+            <div class="today-schedule-heading"><h3 id="todayScheduleHeading" tabindex="-1">Lịch học hôm nay</h3>
+                <div class="today-schedule-summary"><span class="work-tag">${events.length} ca học</span>
+                    ${waitingAttendance?`<span class="work-tag pending">${waitingAttendance} chờ điểm danh</span>`:''}
+                    ${waitingJournal?`<span class="work-tag pending">${waitingJournal} chờ ghi nhật ký</span>`:''}
+                </div>
+            </div>
+            ${rows||'<p class="session-roster-empty">Hôm nay chưa có lịch học.</p>'}${history}
+        </div>
+    </section>`;
+}
 
 
 
@@ -3093,7 +3546,7 @@ function plannerClassStudentFilterHtml(cls){const students=(cls?.students||[]).f
 function renderPlannerBase(){plannerEnsureDefaults();const classes=plannerVisibleClasses();const cls=data.classes[plannerState.classKey];const classOptions=classes.map(([k,c])=>`<option value="${esc(k)}" ${plannerState.classKey===k?'selected':''}>${esc(c.name||k)} · ${esc(c.code||k)}</option>`).join('');const existing=(cls?.calendarEvents||[]).filter(ev=>ev.source==='planner').length;const bad=plannerState.suggestions.filter(s=>s.conflicts&&s.conflicts.length).length;const suggestHtml=plannerState.suggestions.length?plannerState.suggestions.map((s,i)=>`<div class="planner-suggestion"><div><b>${plannerDayName(s.dayId)} · ${s.slot.start}-${s.slot.end}</b><div class="subtext">${s.date} ${s.conflicts?.length?' · '+s.conflicts.join('; '):' · Không phát hiện xung đột'}</div></div><button class="btn btn-danger" onclick="plannerState.suggestions.splice(${i},1);renderPlanner()">Bỏ</button></div>`).join(''):'<div class="subtext">Bấm “Tự động gợi ý” hoặc bấm trực tiếp vào ô trống trên bảng.</div>';mainContent.innerHTML=`<div class="planner-shell planner-horizontal"><aside class="planner-card planner-controlbar"><div class="planner-bar-head"><div><h2>🧩 Xếp lịch học</h2><div class="planner-help">Module tích hợp trực tiếp vào dữ liệu lớp hiện có. Lịch sau khi lưu sẽ xuất hiện ở mục <b>Lịch học</b> và Dashboard hôm nay.</div></div><div class="planner-actions planner-actions-horizontal"><button class="btn btn-blue" onclick="plannerGenerate()">⚡ Tự động gợi ý</button><button class="btn btn-green" onclick="plannerSaveSuggestions()">💾 Lưu lịch</button><button class="btn btn-danger" onclick="plannerClearClassEvents()">🧹 Xoá lịch tự xếp</button></div></div><div class="planner-form planner-form-horizontal"><div class="planner-field planner-field-class"><label>Chọn lớp</label><select onchange="plannerSetClass(this.value)">${classOptions||'<option>Chưa có lớp</option>'}</select></div><div class="planner-field planner-field-small"><label>Số buổi mỗi tuần</label><select onchange="plannerSetPerWeek(this.value)">${[1,2,3,4].map(n=>`<option value="${n}" ${plannerState.perWeek===n?'selected':''}>${n} buổi/tuần</option>`).join('')}</select></div><div class="planner-field planner-field-rule"><label>Quy tắc xếp</label><select onchange="plannerSetRule(this.value)"><option value="onePerDay" ${plannerState.rule==='onePerDay'?'selected':''}>Một lớp không học 2 buổi trong 1 ngày</option><option value="gapOneDay" ${plannerState.rule==='gapOneDay'?'selected':''}>Các buổi cách nhau ít nhất 1 ngày</option><option value="noConsecutive" ${plannerState.rule==='noConsecutive'?'selected':''}>Không học 2 ngày liên tiếp</option><option value="flex" ${plannerState.rule==='flex'?'selected':''}>Linh hoạt</option></select></div><div class="planner-field planner-field-days"><label>Ngày có thể học</label><div class="planner-checks planner-checks-inline">${PLANNER_DAYS.map(d=>`<label><input type="checkbox" ${plannerState.allowedDays.includes(d.id)?'checked':''} onchange="plannerToggleDay(${d.id},this.checked)">${d.n}</label>`).join('')}</div></div><div class="planner-field planner-field-slots"><label>Ca có thể học</label><div class="planner-checks planner-checks-inline">${PLANNER_SLOTS.map(sl=>`<label><input type="checkbox" ${plannerState.allowedSlots.includes(sl.id)?'checked':''} onchange="plannerToggleSlot('${sl.id}',this.checked)">${sl.label}</label>`).join('')}</div></div></div></aside><section class="planner-card"><div class="planner-kpis"><div class="planner-kpi"><b>${classes.length}</b><span>Lớp có thể xếp</span></div><div class="planner-kpi"><b>${cls?.students?.length||0}</b><span>Học sinh trong lớp</span></div><div class="planner-kpi"><b>${plannerState.suggestions.length}/${plannerState.perWeek}</b><span>Đã chọn</span></div><div class="planner-kpi"><b>${existing}</b><span>Lịch tự xếp đã lưu</span></div></div>${bad?`<div class="planner-warn">Có ${bad} đề xuất còn xung đột. Thầy nên đổi ca/ngày trước khi lưu.</div>`:`<div class="planner-ok">Đang ưu tiên: không trùng giáo viên, không trùng học sinh, và không để một lớp học 2 buổi trong cùng ngày.</div>`}<h3>👨‍🎓 Học sinh của lớp</h3>${plannerClassStudentFilterHtml(cls)}<h3 style="margin-top:14px">📅 Bảng khung giờ tuần này</h3>${plannerGridHtml()}<h3 style="margin-top:14px">✅ Phương án đề xuất</h3><div class="planner-result">${suggestHtml}</div></section></div>`}
 let renderPlannerImplementation=renderPlannerBase;
 function renderPlanner(){return renderPlannerImplementation()}
-function plannerInstallNav(){if(!document.getElementById('tabPlanner')){const tab=document.getElementById('tabSchedule');tab?.insertAdjacentHTML('afterend',`<button class="btn tab" id="tabPlanner" onclick="setView('planner')">🧩 Xếp lịch</button>`)}document.querySelectorAll('.ux65-nav').forEach(nav=>{if(!nav.querySelector('[data-view="planner"]'))nav.querySelector('[data-view="schedule"]')?.insertAdjacentHTML('afterend',`<button data-view="planner" onclick="ux65Nav('planner')">🧩 Xếp lịch</button>`)});const bottom=document.getElementById('ux70BottomNav');if(bottom&&!bottom.querySelector('[data-view="planner"]'))bottom.querySelector('[data-view="schedule"]')?.insertAdjacentHTML('afterend',`<button data-view="planner" onclick="setView('planner')">🧩<br>Xếp</button>`)}
+function plannerInstallNav(){if(!document.getElementById('tabPlanner')){const tab=document.getElementById('tabSchedule');tab?.insertAdjacentHTML('afterend',`<button class="btn tab" id="tabPlanner" onclick="setView('planner')">🧩 Xếp lịch</button>`)}document.querySelectorAll('.ux65-nav').forEach(nav=>{if(!nav.querySelector('[data-view="planner"]'))nav.querySelector('[data-view="schedule"]')?.insertAdjacentHTML('afterend',`<button data-view="planner" onclick="ux65Nav('planner')">🧩 Xếp lịch</button>`)})}
 const __plannerOldSetView=setViewImplementation;setViewImplementation=function(v){if(v==='planner'){currentView='planner';currentClass=null;render();return}return __plannerOldSetView(v)};
 const __plannerOldRender=renderImplementation;renderImplementation=function(){plannerInstallNav();if(currentView==='planner'){markTabs();updateStats();renderPlanner();uxPostRender?.();document.querySelectorAll('.tab').forEach(b=>b.classList.remove('active'));document.getElementById('tabPlanner')?.classList.add('active');document.querySelectorAll('[data-view="planner"]').forEach(b=>b.classList.add('active'));return}__plannerOldRender();plannerInstallNav();document.querySelectorAll('[data-view="planner"]').forEach(b=>b.classList.toggle('active',currentView==='planner'))};
 const __plannerOldNormalize=normalizeImplementation;normalizeImplementation=function(){__plannerOldNormalize();data.schedulerSettings=data.schedulerSettings||{version:'7.2',updatedAt:new Date().toISOString()}}
@@ -5568,22 +6021,89 @@ debtOf=function(st,cls=null){
     return Math.max(0,due-(Number(st?.paid)||0));
 };
 
-function buildAttendanceRoster(className,cls,search,currentClassSize=tuitionClassSize(cls)){
-    const term=normalizeKey(search),mayEdit=canEditClass(cls),classArg=esc(className);
-    const canTransfer=mayEdit&&!isCompletedCourse(cls);
+const classRosterMobile=window.matchMedia('(max-width: 768px)');
+let classRosterState=null;
+
+function classRosterSessionOnDate(cls,date){
+    if(!date)return -1;
+    for(let i=0;i<cls.sessions;i++){
+        if(todayRealSessionDateByKey(cls,'B'+(i+1))===date)return i;
+    }
+    for(let i=0;i<cls.sessions;i++){
+        const key='B'+(i+1);
+        if(!cls.sessionDates?.[i]&&cls.attendanceSessions?.[key]?.date===date&&ux89IsSessionMarked(cls,key))return i;
+    }
+    return -1;
+}
+function classRosterDefaultSession(cls,date=todayRealDate()){
+    const index=classRosterSessionOnDate(cls,date);
+    if(index>=0)return index;
+    const last=Number(cls.sessions)-1;
+    for(let i=last;i>=0;i--){
+        if(ux89IsSessionMarked(cls,'B'+(i+1)))return isCompletedCourse(cls)?i:Math.min(i+1,last);
+    }
+    return last>=0?0:-1;
+}
+function getClassRosterState(className){
+    if(classRosterState?.className!==className){
+        classRosterState={className,mode:'',sessionIndex:classRosterDefaultSession(data.classes[className]),scrollLeft:0,scrollTop:0};
+    }
+    return classRosterState;
+}
+function openClassAttendance(className,index){
+    const cls=data.classes[className];
+    if(!canViewClass(cls))return viewClass(className);
+    viewClass(className,Number.isInteger(index)&&index>=0&&index<cls.sessions?index:classRosterDefaultSession(cls));
+}
+function setClassRosterMode(mode){
+    if(currentView!=='detail'||!canViewClass(data.classes[currentClass]))return;
+    const state=getClassRosterState(currentClass);
+    if(state.mode===mode)return;
+    state.mode=mode;
+    render();
+}
+function selectClassRosterSession(value){
+    const sessionIndex=Number(value),cls=data.classes[currentClass];
+    if(currentView!=='detail'||!canViewClass(cls)||!Number.isInteger(sessionIndex)||sessionIndex<0||sessionIndex>=cls.sessions)return;
+    getClassRosterState(currentClass).sessionIndex=sessionIndex;
+    render();
+}
+classRosterMobile.addEventListener?.('change',()=>{
+    if(currentView==='detail'&&!classRosterState?.mode)render();
+});
+
+function classRosterStudents(cls,search){
+    const term=normalizeKey(search);
     const sameNames=new Map();
     for(const st of cls.students){
         const key=normalizeKey(st.name);
         sameNames.set(key,(sameNames.get(key)||0)+1);
     }
-    const students=sortedStudentsOf(cls).filter(st=>{
-        if(!term)return true;
-        const fields=[st.name,st.phone,st.parentPhone,st.school,st.grade,st.note];
-        return fields.some(value=>normalizeKey(value).includes(term));
-    });
+    const students=sortedStudentsOf(cls).filter(st=>!term||[st.name,st.phone,st.parentPhone,st.school,st.grade,st.note].some(value=>normalizeKey(value).includes(term)));
+    return {students,sameNames,countLabel:`${students.length}/${cls.students.length} học sinh`};
+}
+function classRosterIdentity(st,sameNames){
+    if((sameNames.get(normalizeKey(st.name))||0)<=1)return '';
+    if(st.phone)return 'SĐT '+st.phone;
+    if(st.parentPhone)return 'PH '+st.parentPhone;
+    return 'Hồ sơ #'+st.id;
+}
+function classRosterStudentActions(st,identity,canTransfer){
+    const archived=tuitionIsArchivedTransferSource(st)||tuitionIsCourseDebtForwarded(st);
+    const editLabel=archived?'Hồ sơ':'Chỉnh sửa';
+    const studentLabel=(st.name||'Học sinh')+(identity?' · '+identity:'');
+    const studentId=esc(st.id);
+    const edit=`<button type="button" class="roster-action-link roster-edit-btn" data-student-id="${studentId}" aria-haspopup="dialog" aria-label="${esc(editLabel+' học sinh '+studentLabel)}" onclick="openAddStudentModal(currentClass,this.dataset.studentId)">${editLabel}</button>`;
+    const transfer=canTransfer&&!archived?`<button type="button" class="roster-action-link roster-transfer-btn" data-student-id="${studentId}" aria-haspopup="dialog" aria-label="${esc('Chuyển lớp cho '+studentLabel)}" onclick="openTransferStudentModal(currentClass,this.dataset.studentId)">Chuyển lớp</button>`:'';
+    return edit+transfer;
+}
+
+function buildAttendanceRoster(cls,search,currentClassSize=tuitionClassSize(cls)){
+    const mayEdit=canEditClass(cls),canTransfer=!isCompletedCourse(cls);
+    const {students,sameNames,countLabel}=classRosterStudents(cls,search);
     let rows='',totalDue=0,activeCount=0;
     const attendanceCounts=Array.from({length:cls.sessions},()=>0);
-    if(!students.length)rows=`<tr class="empty-row"><td class="roster-empty-cell" colspan="${cls.sessions+4}">Chưa có học sinh hoặc không khớp tìm kiếm.</td></tr>`;
+    if(!students.length)rows=`<tr class="empty-row"><td class="roster-empty-cell" colspan="${cls.sessions+3}">Chưa có học sinh hoặc không khớp tìm kiếm.</td></tr>`;
     for(const st of students){
         const info=tuitionInfo(st,cls,currentClassSize);
         const archived=info.archivedTransferSource,forwarded=tuitionIsCourseDebtForwarded(st);
@@ -5591,86 +6111,229 @@ function buildAttendanceRoster(className,cls,search,currentClassSize=tuitionClas
         const active=isStudentAttendanceActive(st);
         if(active)activeCount++;
         const studentName=st.name||'Học sinh';
-        const duplicate=(sameNames.get(normalizeKey(st.name))||0)>1;
-        const identity=duplicate?(st.phone?'SĐT '+st.phone:st.parentPhone?'PH '+st.parentPhone:'Hồ sơ #'+st.id):'';
+        const identity=classRosterIdentity(st,sameNames);
         const details=[st.grade?'Lớp '+st.grade:'',st.school,
             st.transferredTo?'Sang '+(st.transferredTo.className||'lớp mới'):'',identity].filter(Boolean).join(' · ');
-        const transferAction=canTransfer&&!archived&&!forwarded
-            ?`<button type="button" class="btn btn-soft roster-transfer-btn" aria-label="${esc('Chuyển lớp cho '+studentName+(identity?' · '+identity:''))}" onclick="openTransferStudentModal('${classArg}',${st.id})">↪ Chuyển lớp</button>`
-            :'';
         let row=`<tr class="student-row${active?'':' student-paused-row'}"><td class="roster-name-cell">
             <div class="student-name long-name">${esc(studentName)}</div>
-            <div class="roster-student-controls">${studentStatusChip(st)}${transferAction}</div>
+            ${studentStatusChip(st)}
             ${details?`<div class="subtext roster-student-meta">${esc(details)}</div>`:''}${studentCRMMini(st)}
+            ${mayEdit?`<div class="roster-student-controls">${classRosterStudentActions(st,identity,canTransfer)}</div>`:''}
             </td><td class="roster-contact-cell">${esc(st.phone||'—')}<div class="subtext">PH: ${esc(st.parentPhone||'—')}</div></td>`;
         ensureAttendanceKeys(st,cls);
         for(let i=1;i<=cls.sessions;i++){
             const key='B'+i,checked=!!st.attendance[key];
             if(active&&checked)attendanceCounts[i-1]++;
-            row+=`<td class="checkbox-cell roster-session-cell">${active?`<input type="checkbox" aria-label="${esc(studentName+' · Buổi '+i)}" ${checked?'checked':''} ${mayEdit?'':'disabled'} onchange="toggleAttendance('${classArg}',${st.id},'${key}')">`:`<span class="attendance-locked">Tắt</span>`}</td>`;
+            row+=`<td class="checkbox-cell roster-session-cell">${active?`<input type="checkbox" data-student-id="${esc(st.id)}" data-roster-focus="table-${i}-${esc(st.id)}"
+                aria-label="${esc(studentName+' · Buổi '+i+(identity?' · '+identity:''))}" ${checked?'checked':''} ${mayEdit?'':'disabled'} onchange="toggleAttendance(currentClass,this.dataset.studentId,'${key}')">`:`<span class="attendance-locked">Tắt</span>`}</td>`;
         }
         const dueHtml=(info.due>0||info.startSession||info.studentOverride||archived)
             ?`<b>${money(info.due)}</b><span class="tuition-formula">${esc(tuitionFormulaText(info))}</span>`
             :`<span class="tuition-not-started">Chưa phát sinh</span><span class="tuition-formula">Tính từ buổi đầu có mặt</span>`;
-        const editLabel=archived||forwarded?'Hồ sơ':'Chỉnh sửa';
-        const editAria=`${editLabel} học sinh ${studentName}${identity?' · '+identity:''}`;
-        const rowActions=mayEdit
-            ?`<button type="button" class="btn btn-soft roster-edit-btn" aria-haspopup="dialog" aria-label="${esc(editAria)}" onclick="openAddStudentModal('${classArg}',${st.id})">${editLabel}</button>`
-            :'<span class="readonly-chip">Chỉ xem</span>';
-        rows+=row+`<td class="tuition-due-cell">${dueHtml}</td><td class="roster-actions-cell">${rowActions}</td></tr>`;
+        rows+=row+`<td class="tuition-due-cell">${dueHtml}</td></tr>`;
     }
     const summaryCounts=attendanceCounts.map(count=>`<td class="roster-session-cell">${count}/${activeCount}</td>`).join('');
     const summary=`<tr class="summary-row"><td class="roster-name-cell">Tổng điểm danh</td><td></td>${summaryCounts}
-        <td class="tuition-due-cell"><b>${money(totalDue)}</b><span class="tuition-formula">Tổng phải đóng đang hiển thị</span></td><td></td></tr>`;
-    return {html:rows+summary,countLabel:`${students.length}/${cls.students.length} học sinh`,count:students.length};
+        <td class="tuition-due-cell"><b>${money(totalDue)}</b><span class="tuition-formula">Tổng phải đóng đang hiển thị</span></td></tr>`;
+    return {html:rows+summary,countLabel,count:students.length};
+}
+
+function setClassRosterAttendance(button,present){
+    const view=button.closest('.class-roster-view'),className=view?.dataset.classKey;
+    if(currentView!=='detail'||className!==currentClass)return;
+    toggleAttendance(className,button.dataset.studentId,button.dataset.sessionKey,present);
+}
+function classRosterAttendanceApplies(st,sessionIndex){
+    const start=Number(st.attendanceStartSession||st.joinSession||st.startSession||0);
+    return isStudentAttendanceActive(st)&&(st.attendance?.['B'+(sessionIndex+1)]===true||!(start>sessionIndex+1));
+}
+function buildSessionRoster(cls,search,sessionIndex){
+    const {students,sameNames,countLabel}=classRosterStudents(cls,search);
+    const key='B'+(sessionIndex+1),marked=ux89IsSessionMarked(cls,key);
+    const mayEdit=canEditClass(cls),canTransfer=!isCompletedCourse(cls);
+    const html=students.map(st=>{
+        const active=isStudentAttendanceActive(st),present=st.attendance?.[key]===true;
+        const identity=classRosterIdentity(st,sameNames);
+        const name=st.name||'Học sinh',description=name+(identity?' · '+identity:'');
+        const beforeStart=active&&!classRosterAttendanceApplies(st,sessionIndex);
+        const state=!active?studentStatusLabel(st):beforeStart?'Chưa vào lớp':present?'Có mặt':marked?'Vắng':'Chưa điểm danh';
+        const meta=[!active?(st.transferredTo?.className?'Sang '+st.transferredTo.className:''):'',identity].filter(Boolean).join(' · ');
+        const studentId=esc(st.id);
+        const action=mayEdit&&active&&!beforeStart
+            ?`<div class="session-roster-controls" role="group" aria-label="Điểm danh học sinh ${esc(description)}">
+                <button type="button" class="work-button is-present" data-student-id="${studentId}" data-session-key="${key}" data-roster-focus="present-${studentId}"
+                    aria-pressed="${present}" onclick="setClassRosterAttendance(this,true)">Có mặt</button>
+                <button type="button" class="work-button is-absent" data-student-id="${studentId}" data-session-key="${key}" data-roster-focus="absent-${studentId}"
+                    aria-pressed="${marked&&!present}" ${marked?'':'disabled title="Chọn Có mặt để bắt đầu điểm danh buổi này"'} onclick="setClassRosterAttendance(this,false)">Vắng</button>
+                <span class="session-print-state">${esc(state)}</span>
+            </div>`
+            :`<span class="session-roster-readonly">${esc(state)}</span>`;
+        return `<li class="session-roster-row">
+            <div><div class="session-roster-name">${esc(name)}</div>
+                ${meta?`<div class="session-roster-meta">${esc(meta)}</div>`:''}
+                ${mayEdit?`<div class="roster-student-controls">${classRosterStudentActions(st,identity,canTransfer)}</div>`:''}
+            </div>${action}
+        </li>`;
+    }).join('')||'<li class="session-roster-empty">Chưa có học sinh hoặc không khớp tìm kiếm.</li>';
+    return {html,countLabel};
 }
 function filterAttendanceRoster(input){
     const view=input.closest('.class-roster-view');
     const className=view?.dataset.classKey;
     const cls=data.classes?.[className];
     if(!cls||currentClass!==className||!canViewClass(cls))return;
-    const roster=buildAttendanceRoster(className,cls,input.value);
-    view.querySelector('tbody').innerHTML=roster.html;
-    view.querySelector('.roster-count').textContent=roster.countLabel;
+    const sessionList=view.querySelector('.session-roster-list');
+    const roster=sessionList?buildSessionRoster(cls,input.value,getClassRosterState(className).sessionIndex):buildAttendanceRoster(cls,input.value);
+    (sessionList||view.querySelector('tbody')).innerHTML=roster.html;
+    const count=view.querySelector('.roster-count');
+    count.textContent=roster.countLabel;
+    if(sessionList)count.hidden=!normalizeKey(input.value);
     const scroll=view.querySelector('.class-roster-scroll');
-    if(!roster.count)scroll.scrollLeft=0;
-    scroll.scrollTop=0;
+    if(scroll){
+        if(!roster.count)scroll.scrollLeft=0;
+        scroll.scrollTop=0;
+    }
 }
 
+function classRosterSearchHtml(search,countLabel,onlyShowFilteredCount=false){
+    return `<div class="roster-tools">
+        <div class="roster-search"><input type="search" aria-label="Tìm học sinh trong lớp" placeholder="Tìm học sinh"
+            autocomplete="off" value="${esc(search)}" oninput="if(!event.isComposing)filterAttendanceRoster(this)" oncompositionend="filterAttendanceRoster(this)"></div>
+        <span class="roster-count" role="status" ${onlyShowFilteredCount&&!normalizeKey(search)?'hidden':''}>${countLabel}</span>
+    </div>`;
+}
+function classRosterTableHtml(cls,search,currentClassSize){
+    const mayEdit=canEditClass(cls),roster=buildAttendanceRoster(cls,search,currentClassSize);
+    let header='<th class="col-name roster-name-cell" scope="col">Họ tên</th><th class="roster-contact-cell" scope="col">Liên hệ</th>';
+    for(let i=1;i<=cls.sessions;i++){
+        const d=cls.sessionDates?.[i-1]||'';
+        const hasJournal=!!lessonJournalEntry(cls,i-1);
+        header+=`<th class="roster-session-cell" scope="col"><span>B${i}</span>
+            ${hasJournal?'<span class="lesson-journal-mark" role="img" aria-label="Đã ghi nhật ký" title="Đã ghi nhật ký"></span>':''}
+            ${mayEdit?`<button type="button" class="edit-date-btn" aria-haspopup="dialog" aria-label="Nhật ký buổi B${i}" title="Nhật ký buổi B${i}" onclick="openEditDateModal(currentClass,${i-1})">✎</button>`:''}
+            ${d?`<span class="session-date">${esc(d)}</span>`:''}
+            ${mayEdit?`<div class="attendance-session-tools">
+                <button type="button" class="attendance-mini-btn" title="Chọn tất cả học sinh buổi này" onclick="bulkSetAttendance(currentClass,'B${i}',true)">✓ Tất cả</button>
+                <button type="button" class="attendance-mini-btn clear" title="Bỏ chọn tất cả học sinh buổi này" onclick="bulkSetAttendance(currentClass,'B${i}',false)">○ Bỏ</button>
+            </div>`:''}
+        </th>`;
+    }
+    header+='<th scope="col">Phải đóng</th>';
+    return `${getAbsentSummaryHtml(cls).replace('absent-box','attendance-summary-bar')}
+        ${classRosterSearchHtml(search,roster.countLabel)}
+        <div class="table-scroll class-roster-scroll" tabindex="0" role="region" aria-label="Bảng điểm danh và học phí">
+            <table class="data-table attendance-table class-roster-table"><thead><tr>${header}</tr></thead><tbody>${roster.html}</tbody></table>
+        </div>`;
+}
+
+const classRosterDateFormat=new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+const classRosterShortDateFormat=new Intl.DateTimeFormat('vi-VN',{day:'2-digit',month:'2-digit'});
+function classRosterSessionHtml(cls,search,sessionIndex){
+    if(sessionIndex<0)return '<p class="session-roster-empty">Lớp chưa có buổi học.</p>';
+    const mayEdit=canEditClass(cls),key='B'+(sessionIndex+1);
+    const hasJournal=!!lessonJournalEntry(cls,sessionIndex);
+    const attendees=cls.students.filter(st=>classRosterAttendanceApplies(st,sessionIndex));
+    const present=attendees.filter(st=>st.attendance?.[key]===true).length;
+    const marked=ux89IsSessionMarked(cls,key);
+    const currentYear=new Date().getFullYear();
+    const options=Array.from({length:cls.sessions},(_,i)=>{
+        const raw=cls.sessionDates?.[i]||'',parsed=parseDateLoose(raw);
+        const date=parsed&&!Number.isNaN(parsed.getTime())?parsed:null;
+        const format=date?.getFullYear()===currentYear?classRosterShortDateFormat:classRosterDateFormat;
+        const label=date?format.format(date):raw||'Chưa có ngày';
+        return `<option value="${i}" ${i===sessionIndex?'selected':''}>B${i+1} · ${esc(label)}</option>`;
+    }).join('');
+    const roster=buildSessionRoster(cls,search,sessionIndex);
+    return `<section aria-label="Điểm danh theo buổi">
+        <div class="roster-session-head">
+            <div class="roster-session-field">
+                <label for="classRosterSession">Chọn buổi học</label>
+                <select id="classRosterSession" data-roster-focus="session-select" onchange="selectClassRosterSession(this.value)">${options}</select>
+            </div>
+            ${mayEdit?`<div class="roster-session-tools">
+                <button type="button" class="work-button" aria-haspopup="dialog" onclick="openEditDateModal(currentClass,${sessionIndex})">${hasJournal?'Sửa nhật ký':'Ghi nội dung'}</button>
+                <button type="button" class="work-button" data-roster-focus="bulk-present" ${attendees.length?'':'disabled'}
+                    onclick="bulkSetAttendance(currentClass,'${key}',true,true)">Tất cả có mặt</button>
+            </div>`:''}
+        </div>
+        <div class="session-roster-header">
+            ${classRosterSearchHtml(search,roster.countLabel,true)}
+            <span class="work-tag ${marked?'done':'pending'}">${marked?`${present}/${attendees.length} có mặt`:'Chưa điểm danh'}</span>
+        </div>
+        <ul class="session-roster-list" aria-label="Học sinh buổi ${key}">${roster.html}</ul>
+    </section>`;
+}
+
+function classRosterHeaderHtml(className,cls,sessionMode,currentClassSize){
+    const mayEdit=canEditClass(cls),pricing=tuitionEffectivePricing(cls,currentClassSize);
+    const feeStatus=pricing.manualOverride?'quản trị đặt riêng':pricing.locked?'đã chốt theo '+pricing.classSize+' HS':'tạm tính theo '+currentClassSize+' HS';
+    return `<div class="detail-header">
+        <button type="button" class="class-roster-back roster-action-link" onclick="goBack()">‹ Danh sách lớp</button>
+        <div class="class-roster-heading">
+            <h2>${esc(cls.name||className)}</h2>
+            <div class="class-roster-meta"><span class="class-code">Mã ${esc(classCode(className))}</span>
+                <span class="course-chip ${isCompletedCourse(cls)?'old':'current'}">${courseLabel(cls)}</span>${privateClassChip(cls)}
+            </div>
+        </div>
+        <div class="class-roster-meta class-roster-summary">
+            <span>${cls.students.length} học sinh · ${cls.sessions} buổi</span>${cls.schedule?`<span>${esc(cls.schedule)}</span>`:''}
+            ${sessionMode?'':`<span>Mức ${money(pricing.rate)}/buổi (${feeStatus})</span>`}
+        </div>
+        <div class="class-roster-actions">
+            <button type="button" class="work-button" aria-haspopup="dialog" onclick="openLessonJournal(currentClass)">Nhật ký buổi dạy</button>
+            ${mayEdit?`<button type="button" class="work-button work-button-primary class-add-student" aria-haspopup="dialog" onclick="openAddStudentModal(currentClass)">+ Thêm HS</button>`:''}
+            <details class="class-tools">
+                <summary class="work-button" data-roster-focus="class-tools">Thao tác lớp</summary>
+                <div class="class-tools-popup" onclick="if(event.target.closest('button'))this.parentElement.open=false">
+                    ${mayEdit?`<button type="button" class="work-button" onclick="openBatchPaymentModal(currentClass)">Nhập tiền cả lớp</button>
+                    ${isAdmin()?'<button type="button" class="work-button" onclick="openClassTuitionModal(currentClass)">Sửa học phí lớp</button>':''}
+                    <button type="button" class="work-button" onclick="openCreateClassModal(currentClass)">Sửa lớp</button>
+                    <button type="button" class="work-button class-new-term" onclick="openNewCourseModal(currentClass)">Tạo đợt mới</button>`:''}
+                    <button type="button" class="work-button" onclick="this.closest('details').open=false;printCurrent()">In báo cáo lớp</button>
+                    ${canDeleteClass(cls)?'<button type="button" class="work-button danger" onclick="confirmDeleteClass(currentClass)">Xoá lớp</button>':''}
+                </div>
+            </details>
+        </div>
+    </div>`;
+}
 renderDetailView=function(className){
-    const cls=data.classes[className];
+    const cls=data.classes[className],state=getClassRosterState(className);
     const previous=mainContent.querySelector('.class-roster-view');
     const sameClass=previous?.dataset.classKey===className;
     const previousSearch=sameClass?previous.querySelector('.roster-search input'):null;
     const previousScroll=sameClass?previous.querySelector('.class-roster-scroll'):null;
-    const search=previousSearch?.value||'',scrollLeft=previousScroll?.scrollLeft||0,scrollTop=previousScroll?.scrollTop||0;
-    const restoreSearchFocus=previousSearch&&document.activeElement===previousSearch;
-    const selection=restoreSearchFocus?[previousSearch.selectionStart,previousSearch.selectionEnd]:null;
-    tuitionApplyClass(cls);
-    const currentClassSize=tuitionClassSize(cls);
-    const pricingClass=tuitionEffectivePricing(cls,currentClassSize);
-    const infoClass={classSize:pricingClass.classSize,currentClassSize,rate:pricingClass.rate,locked:pricingClass.locked,manualOverride:!!pricingClass.manualOverride};
-    const mayEdit=canEditClass(cls),classArg=esc(className);
-    const roster=buildAttendanceRoster(className,cls,search,currentClassSize);
-    let header='<th class="col-name roster-name-cell" scope="col">Họ tên</th><th class="roster-contact-cell" scope="col">Liên hệ</th>';
-    for(let i=1;i<=cls.sessions;i++){
-        const d=cls.sessionDates[i-1]||'';
-        const hasJournal=!!lessonJournalEntry(cls,i-1);
-        header+=`<th class="roster-session-cell" scope="col"><span>B${i}</span>${hasJournal?'<span class="lesson-journal-mark" role="img" aria-label="Đã ghi nhật ký" title="Đã ghi nhật ký"></span>':''} ${mayEdit?`<button type="button" class="edit-date-btn" aria-haspopup="dialog" aria-label="Nhật ký buổi B${i}" title="Nhật ký buổi B${i}" onclick="openEditDateModal('${classArg}',${i-1})">✏️</button>`:''}${d?`<span class="session-date">${esc(d)}</span>`:''}${mayEdit?`<div class="attendance-session-tools"><button class="attendance-mini-btn" title="Chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',true)">✓ Tất cả</button><button class="attendance-mini-btn clear" title="Bỏ chọn tất cả học sinh buổi này" onclick="bulkSetAttendance('${classArg}','B${i}',false)">○ Bỏ</button></div>`:''}</th>`;
+    if(previousScroll){
+        state.scrollLeft=previousScroll.scrollLeft;
+        state.scrollTop=previousScroll.scrollTop;
     }
-    header+='<th scope="col">Phải đóng</th><th class="roster-actions-heading" scope="col">Thao tác</th>';
-    mainContent.innerHTML=`<div class="detail-view attendance-clean-view class-roster-view" data-class-key="${classArg}"><div class="detail-header"><div><h2>📘 ${esc(cls.name||className)} <span class="class-code">Mã: ${esc(cls.code||className)}</span><span class="course-chip ${cls.courseStatus==='completed'?'old':'current'}">${courseLabel(cls)}</span>${infoClass.manualOverride?'<span class="tuition-custom-chip">Học phí đặt riêng</span>':''}${privateClassChip(cls)}<small>${cls.students.length} học sinh · ${cls.sessions} buổi · ${esc(cls.schedule||'Chưa có lịch học')} · Mức ${money(infoClass.rate)}/buổi (${infoClass.manualOverride?'quản trị đặt riêng':(infoClass.locked?'đã chốt theo '+infoClass.classSize+' HS':'tạm tính theo '+infoClass.currentClassSize+' HS')})</small></h2></div><div class="actions" style="border:none;padding:0"><button class="btn btn-gray" onclick="goBack()">← Quay lại</button><button class="btn btn-soft" type="button" aria-haspopup="dialog" onclick="openLessonJournal('${classArg}')">Nhật ký buổi dạy</button>${mayEdit?`<button class="btn btn-green" onclick="openAddStudentModal('${classArg}')">➕ Thêm HS</button><button class="btn btn-blue" onclick="openBatchPaymentModal('${classArg}')">💵 Nhập tiền cả lớp</button>${isAdmin()?`<button class="btn btn-blue tuition-admin-btn" onclick="openClassTuitionModal('${classArg}')">💵 Sửa học phí</button>`:''}<button class="btn btn-warn" onclick="openCreateClassModal('${classArg}')">✏️ Sửa lớp</button><button class="btn btn-blue" onclick="openNewCourseModal('${classArg}')">🔁 Tạo đợt mới</button>${canDeleteClass(cls)?`<button class="btn btn-danger" onclick="confirmDeleteClass('${classArg}')">🗑️ Xoá lớp</button>`:''}`:''}</div></div>${getAbsentSummaryHtml(cls).replace('absent-box','attendance-summary-bar')}<div class="roster-tools"><div class="roster-search"><input type="search" aria-label="Tìm học sinh trong lớp" placeholder="Tìm tên hoặc số điện thoại" autocomplete="off" value="${esc(search)}" oninput="if(!event.isComposing)filterAttendanceRoster(this)" oncompositionend="filterAttendanceRoster(this)" /></div><span class="roster-count" role="status">${roster.countLabel}</span></div><div class="table-scroll class-roster-scroll" tabindex="0" role="region" aria-label="Bảng điểm danh và học phí"><table class="data-table attendance-table class-roster-table"><thead><tr>${header}</tr></thead><tbody>${roster.html}</tbody></table></div></div>`;
+    const active=document.activeElement,search=previousSearch?.value||'';
+    const focusKey=sameClass&&previous.contains(active)?active?.dataset?.rosterFocus:'';
+    const restoreSearchFocus=previousSearch&&active===previousSearch;
+    const selection=restoreSearchFocus?[previousSearch.selectionStart,previousSearch.selectionEnd]:null;
+    const sessionMode=state.mode?state.mode==='session':classRosterMobile.matches&&!isCompletedCourse(cls);
+    if((state.sessionIndex<0&&cls.sessions>0)||state.sessionIndex>=cls.sessions)state.sessionIndex=classRosterDefaultSession(cls);
+    tuitionApplyClass(cls);
+    const classSize=tuitionClassSize(cls);
+    const content=sessionMode?classRosterSessionHtml(cls,search,state.sessionIndex):classRosterTableHtml(cls,search,classSize);
+    mainContent.innerHTML=`<div class="detail-view attendance-clean-view class-roster-view" data-class-key="${esc(className)}">
+        ${classRosterHeaderHtml(className,cls,sessionMode,classSize)}
+        <div class="class-roster-mode" role="group" aria-label="Cách xem điểm danh">
+            <button type="button" class="work-button" aria-pressed="${sessionMode}" data-roster-focus="mode-session" onclick="setClassRosterMode('session')">Điểm danh theo buổi</button>
+            <button type="button" class="work-button" aria-pressed="${!sessionMode}" data-roster-focus="mode-table" onclick="setClassRosterMode('table')">Xem cả đợt</button>
+        </div>
+        ${content}
+    </div>`;
     const view=mainContent.querySelector('.class-roster-view');
     const newScroll=view.querySelector('.class-roster-scroll');
-    if(previousScroll){
-        newScroll.scrollLeft=scrollLeft;
-        newScroll.scrollTop=scrollTop;
+    if(newScroll){
+        newScroll.scrollLeft=state.scrollLeft;
+        newScroll.scrollTop=state.scrollTop;
     }
     if(restoreSearchFocus){
         const input=view.querySelector('.roster-search input');
         input.focus({preventScroll:true});
         if(selection[0]!==null)input.setSelectionRange(selection[0],selection[1]);
-    }
+    }else if(focusKey)view.querySelector(`[data-roster-focus="${CSS.escape(focusKey)}"]`)?.focus({preventScroll:true});
 };
 
 renderDebtsImplementation=function(){
@@ -5881,21 +6544,37 @@ confirmDeleteStudent=function(className,id){
     openModal('confirmModal');
 };
 
-toggleAttendanceImplementation=function(className,id,key){
+toggleAttendanceImplementation=function(className,id,key,value){
     const cls=data.classes[className];
     if(!canEditClass(cls))return showToast('Vai trò hiện tại không được điểm danh lớp này','error');
     const st=cls.students.find(x=>String(x.id)===String(id));if(!st)return;
     if(!isStudentAttendanceActive(st))return showToast('Học sinh này đã tạm nghỉ/chuyển lớp nên không điểm danh ở lớp cũ','warn');
+    const index=ux76SessionIndex(key);
+    if(!Number.isInteger(index)||index<1||index>cls.sessions||key!=='B'+index)return;
+    if(!firebaseUser||firebaseUser.isAnonymous||!firestoreReady){
+        showToast('Cần đăng nhập và kết nối Firestore để điểm danh','warn');
+        render();
+        return;
+    }
+    const checked=st.attendance?.[key]===true;
+    const explicit=typeof value==='boolean';
+    const present=explicit?value:!checked;
+    if(explicit&&!classRosterAttendanceApplies(st,index-1))return showToast('Học sinh bắt đầu học sau buổi này','warn');
+    if(explicit&&present===checked)return;
     ux89MarkSession(cls,key,'toggle');
-    st.attendance=st.attendance||{};st.attendance[key]=!st.attendance[key];
+    st.attendance=st.attendance||{};st.attendance[key]=present;
     cleanupPlannedScheduleForAttendance(className,key);tuitionApplyClass(cls);cls.updatedAt=new Date().toISOString();
     saveData();render();logActivity('Điểm danh',key+' · '+(st.name||''),className,id);
 };
-bulkSetAttendanceImplementation=function(className,key,value){
+bulkSetAttendanceImplementation=function(className,key,value,onlyEligible=false){
     const cls=data.classes[className];
     if(!canEditClass(cls))return showToast('Vai trò hiện tại không được điểm danh lớp này','error');
+    const index=ux76SessionIndex(key);
+    if(!Number.isInteger(index)||index<1||index>cls.sessions||key!=='B'+index)return;
+    if(!firebaseUser||firebaseUser.isAnonymous||!firestoreReady)return showToast('Cần đăng nhập và kết nối Firestore để điểm danh','warn');
+    const active=(cls.students||[]).filter(st=>onlyEligible?classRosterAttendanceApplies(st,index-1):isStudentAttendanceActive(st));
+    if(onlyEligible&&(!active.length||active.every(st=>(st.attendance?.[key]===true)===value)&&ux89IsSessionMarked(cls,key)))return;
     ux89MarkSession(cls,key,value?'bulk-present':'bulk-absent');
-    const active=(cls.students||[]).filter(st=>isStudentAttendanceActive(st));
     active.forEach(st=>{st.attendance=st.attendance||{};st.attendance[key]=!!value;st.updatedAt=new Date().toISOString()});
     cleanupPlannedScheduleForAttendance(className,key);tuitionApplyClass(cls);cls.updatedAt=new Date().toISOString();
     saveData();render();logActivity(value?'Chọn tất cả điểm danh':'Bỏ chọn tất cả điểm danh',key,className,'bulk');
@@ -7564,6 +8243,8 @@ renderDebtsImplementation=function(){
     mainContent.innerHTML=`<div class="panel"><div class="debt-pro-head"><div><h2>💰 Công nợ và sổ thu học phí</h2><p>Một nguồn kế toán duy nhất: học phí phải đóng, tổng đã thu, công nợ chuyển tiếp và từng bút toán thu/điều chỉnh.</p></div><button class="btn btn-blue" onclick="openPaymentLedgerModal()">📒 Mở sổ giao dịch</button></div><div class="debt-pro-kpis"><div class="debt-pro-kpi"><b>${money(totalDue)}</b><span>Tổng phải đóng</span></div><div class="debt-pro-kpi"><b>${money(totalPaid)}</b><span>Tổng thu ròng</span></div><div class="debt-pro-kpi"><b>${money(totalDebt)}</b><span>Tổng còn nợ</span></div><div class="debt-pro-kpi"><b>${money(totalOverpaid)}</b><span>Tổng đóng dư</span></div></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Học sinh</th><th>Liên hệ</th><th>Phải đóng</th><th>Đã đóng</th><th>Còn nợ</th><th>Ghi chú</th><th>Thao tác</th></tr></thead><tbody>${rows}</tbody></table></div>${debtPrinting?'':step7PaginationHtml(shown.length,items.length,'loadMoreDebtRows()','Xem thêm hồ sơ')}</div>`;
 };
 updateStatsImplementation=function(){
+    statsGrid.hidden=currentView!=='dashboard'||!firebaseUser||firebaseUser.isAnonymous||!firestoreReady;
+    if(statsGrid.hidden)return;
     const classes=getVisibleActiveClassEntries().map(([,cls])=>cls),rows=accountingRows().filter(row=>!isCompletedCourse(row.cls)),revenue=accountingPaidTotal(),debt=rows.reduce((sum,row)=>sum+row.debt,0),sessions=classes.reduce((sum,cls)=>sum+(Number(cls.sessions)||0),0);statsGrid.innerHTML=`<div class="stat-card"><div class="num">${classes.length}</div><div class="label">Tổng số lớp</div></div><div class="stat-card"><div class="num">${rows.length}</div><div class="label">Tổng học sinh</div></div><div class="stat-card"><div class="num">${sessions}</div><div class="label">Tổng buổi học</div></div><div class="stat-card"><div class="num money">${money(revenue)}</div><div class="label">Tổng thu ròng</div></div><div class="stat-card"><div class="num debt">${money(debt)}</div><div class="label">Còn nợ</div></div>`;
 };
 window.KienNangAccounting=Object.freeze({version:STEP5_ACCOUNTING_VERSION,rows:accountingRows,ledger:accountingLedgerEntries});
@@ -8546,10 +9227,14 @@ function savePriorCourseAdjustment(){
 function priorCourseInjectDetailAction(className){
     const ctx=priorCourseContext(className);if(!ctx||!canEditClass(ctx.current))return;
     const rows=priorCourseAdjustmentRows(className),total=rows.reduce((s,r)=>s+r.carry,0);if(total<=0)return;
-    const actions=document.querySelector('.attendance-clean-view .detail-header .actions');if(!actions||actions.querySelector('.prior-course-adjust-btn'))return;
-    const btn=document.createElement('button');btn.className='btn prior-course-adjust-btn';btn.type='button';btn.innerHTML=`🔄 Nợ đợt trước · ${money(total)}`;btn.onclick=()=>openPriorCourseAdjustment(className);
-    const newCourseBtn=[...actions.querySelectorAll('button')].find(x=>String(x.textContent||'').includes('Tạo đợt mới'));
-    if(newCourseBtn)actions.insertBefore(btn,newCourseBtn);else actions.appendChild(btn);
+    const actions=document.querySelector('.class-roster-view .class-tools-popup');
+    if(!actions||actions.querySelector('.prior-course-adjust-btn'))return;
+    const btn=document.createElement('button');
+    btn.className='work-button prior-course-adjust-btn';
+    btn.type='button';
+    btn.textContent=`Nợ đợt trước · ${money(total)}`;
+    btn.onclick=()=>openPriorCourseAdjustment(className);
+    actions.insertBefore(btn,actions.querySelector('.class-new-term'));
 }
 const __priorCourseOldRenderDetailView=renderDetailView;
 renderDetailView=function(className){const result=__priorCourseOldRenderDetailView(className);priorCourseInjectDetailAction(className);return result;};
@@ -8567,6 +9252,19 @@ step6RegressionSuite=function(){
 };
 window.KienNangPriorCourseAdjustment=Object.freeze({version:PRIOR_COURSE_ADJUSTMENT_VERSION,open:openPriorCourseAdjustment,rows:priorCourseAdjustmentRows,save:savePriorCourseAdjustment});
 
+document.addEventListener('click',event=>{
+    if(!event.target.closest('.class-tools'))document.querySelector('.class-tools[open]')?.removeAttribute('open');
+    if(!event.target.closest('[data-workspace-panel],.ux65-action-menu,.ux65-noti-panel'))ux65ClosePanels();
+});
+document.addEventListener('keydown',event=>{
+    if(event.key!=='Escape'||document.querySelector('.modal-overlay.active,.command-overlay.active'))return;
+    const tools=document.querySelector('.class-tools[open]');
+    if(tools){tools.open=false;tools.querySelector('summary').focus();return}
+    const panelLauncher=document.querySelector('[data-workspace-panel][aria-expanded="true"]');
+    if(panelLauncher){ux65ClosePanels();panelLauncher.focus();return}
+    const sidebarLauncher=[...document.querySelectorAll('[aria-controls="ux65Sidebar"][aria-expanded="true"]')].find(b=>b.offsetWidth);
+    if(sidebarLauncher){ux65CloseSidebar();sidebarLauncher.focus()}
+});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAllModals()});init();
 setTimeout(()=>{const report=step3RunDiagnostics();if(!report.ok)console.warn('Kiên Năng maintenance check',report)},0);
 </script>
